@@ -1,86 +1,232 @@
-import os, re, uuid, time
+import os
+import re
+import uuid
+import time
 from pathlib import Path
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+from html.parser import HTMLParser
 from flask import Flask, request, jsonify, send_file, render_template
 from yt_dlp import YoutubeDL
 
-BASE = Path(__file__).resolve().parent
-DOWNLOADS = BASE / "downloads"
+app = Flask(__name__)
+
+DOWNLOADS = Path(__file__).resolve().parent / "downloads"
 DOWNLOADS.mkdir(exist_ok=True)
 
-app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
+ALLOWED_HOSTS = {
+    "instagram.com",
+    "www.instagram.com",
+    "m.instagram.com"
+}
 
-ALLOWED_HOSTS = {"instagram.com", "www.instagram.com", "m.instagram.com"}
-last_request = {}
+class PhotoParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.image = None
 
-def valid_instagram_url(value):
-    from urllib.parse import urlparse
-    try:
-        p = urlparse(value)
-        return p.scheme == "https" and p.hostname in ALLOWED_HOSTS and p.path.startswith(("/reel/", "/reels/", "/p/", "/tv/", "/stories/"))
-    except Exception:
-        return False
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "meta" and attrs.get("property") == "og:image":
+            self.image = attrs.get("content")
 
-@app.get("/")
+
+def download_photo(url, job_id):
+    req = Request(url, headers={
+        "User-Agent": "Mozilla/5.0"
+    })
+
+    with urlopen(req, timeout=15) as response:
+        html = response.read(3000000).decode(
+            "utf-8", errors="ignore"
+        )
+
+    parser = PhotoParser()
+    parser.feed(html)
+
+    if not parser.image:
+        return None
+
+    parsed = urlparse(parser.image)
+    host = parsed.hostname or ""
+
+    if parsed.scheme != "https":
+        return None
+
+    if not (
+        host.endswith(".cdninstagram.com")
+        or host.endswith(".fbcdn.net")
+    ):
+        return None
+
+    req = Request(parser.image, headers={
+        "User-Agent": "Mozilla/5.0"
+    })
+
+    with urlopen(req, timeout=15) as response:
+        content_type = response.headers.get(
+            "Content-Type", ""
+        )
+
+        extensions = {
+            "image/jpeg": ".jpg",
+            "image/png": ".png",
+            "image/webp": ".webp"
+        }
+
+        ext = extensions.get(
+            content_type.split(";")[0]
+        )
+
+        if not ext:
+            return None
+
+        data = response.read(25000001)
+
+        if len(data) > 25000000:
+            return None
+
+    path = DOWNLOADS / f"{job_id}{ext}"
+    path.write_bytes(data)
+
+    return path
+
+
+@app.route("/")
 def home():
     return render_template("index.html")
 
-@app.post("/api/download")
+
+@app.route("/api/download", methods=["POST"])
 def download():
-    ip = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown").split(",")[0].strip()
-    now = time.time()
-    if now - last_request.get(ip, 0) < 8:
-        return jsonify(error="Please wait a few seconds before trying again."), 429
-    last_request[ip] = now
 
     data = request.get_json(silent=True) or {}
-    url = (data.get("url") or "").strip()
-    if not valid_instagram_url(url):
-        return jsonify(error="Please enter a valid public Instagram Reel, Post, or Story URL."), 400
+    url = data.get("url", "").strip()
+
+    try:
+        parsed = urlparse(url)
+
+        if (
+            parsed.scheme != "https"
+            or parsed.hostname not in ALLOWED_HOSTS
+            or not parsed.path.startswith(
+                ("/p/", "/reel/", "/reels/", "/stories/", "/tv/")
+            )
+        ):
+            raise ValueError()
+
+    except Exception:
+        return jsonify({
+            "error": "Invalid Instagram URL"
+        }), 400
+
+    # Remove unnecessary tracking parameters
+    url = "https://www.instagram.com" + parsed.path
+
+    # Delete old download files
+    for file in DOWNLOADS.iterdir():
+        try:
+            if time.time() - file.stat().st_mtime > 600:
+                file.unlink()
+        except OSError:
+            pass
 
     job_id = uuid.uuid4().hex
-    output_template = str(DOWNLOADS / f"{job_id}.%(ext)s")
+
     options = {
-        "outtmpl": output_template,
         "format": "best[ext=mp4]/best",
+        "outtmpl": str(
+            DOWNLOADS / f"{job_id}.%(ext)s"
+        ),
         "noplaylist": True,
         "quiet": True,
-        "no_warnings": True,
         "socket_timeout": 15,
         "retries": 1,
-        "fragment_retries": 1,
-        "max_filesize": 100 * 1024 * 1024,
-        "restrictfilenames": True,
-        # No cookies, credentials, browser profile, or private-account access.
+        "max_filesize": 100 * 1024 * 1024
     }
+
     try:
         with YoutubeDL(options) as ydl:
-            info = ydl.extract_info(url, download=True)
-            title = (info.get("title") or "instagram-media")[:100]
-        candidates = list(DOWNLOADS.glob(job_id + ".*"))
-        candidates = [p for p in candidates if p.is_file() and p.suffix not in {".part", ".ytdl"}]
-        if not candidates:
-            raise RuntimeError("No downloadable media file was returned.")
-        file_path = candidates[0]
-        return jsonify(
-            message="Media is ready.",
-            download_url=f"/download/{job_id}",
-            filename=f"{re.sub(r'[^A-Za-z0-9._-]+', '_', title).strip('_') or 'instagram-media'}{file_path.suffix}"
-        )
-    except Exception:
-        for p in DOWNLOADS.glob(job_id + ".*"):
-            try: p.unlink()
-            except OSError: pass
-        return jsonify(error="Download unavailable. The post may be private, restricted, expired, or Instagram may require access that this site does not request."), 422
+            ydl.extract_info(url, download=True)
 
-@app.get("/download/<job_id>")
+    except Exception as error:
+        app.logger.warning(
+            "Instagram extraction failed: %s",
+            type(error).__name__
+        )
+
+    files = [
+        file for file in DOWNLOADS.glob(job_id + ".*")
+        if file.suffix.lower() in (
+            ".mp4", ".webm", ".jpg",
+            ".jpeg", ".png", ".webp"
+        )
+    ]
+
+    # Photo Post fallback
+    if not files and parsed.path.startswith("/p/"):
+        try:
+            photo = download_photo(url, job_id)
+
+            if photo:
+                files = [photo]
+
+        except Exception:
+            pass
+
+    if not files:
+
+        if parsed.path.startswith("/stories/"):
+            return jsonify({
+                "error": (
+                    "Story unavailable. Instagram may "
+                    "require login or the story has expired."
+                )
+            }), 422
+
+        return jsonify({
+            "error": (
+                "Download unavailable. Instagram may "
+                "have restricted access to this media."
+            )
+        }), 422
+
+    file = files[0]
+
+    return jsonify({
+        "message": "Download Ready",
+        "download_url": f"/download/{job_id}",
+        "filename": "instadownload-dr" + file.suffix
+    })
+
+
+@app.route("/download/<job_id>")
 def get_file(job_id):
+
     if not re.fullmatch(r"[a-f0-9]{32}", job_id):
-        return jsonify(error="Invalid download ID."), 400
-    matches = [p for p in DOWNLOADS.glob(job_id + ".*") if p.is_file() and p.suffix not in {".part", ".ytdl"}]
-    if not matches:
-        return jsonify(error="File not found or already removed."), 404
-    return send_file(matches[0], as_attachment=True, download_name=matches[0].name)
+        return jsonify({"error": "Invalid ID"}), 400
+
+    files = [
+        file for file in DOWNLOADS.glob(job_id + ".*")
+        if file.suffix.lower() in (
+            ".mp4", ".webm", ".jpg",
+            ".jpeg", ".png", ".webp"
+        )
+    ]
+
+    if not files:
+        return jsonify({"error": "File not found"}), 404
+
+    return send_file(
+        files[0],
+        as_attachment=True,
+        download_name="instadownload-dr" + files[0].suffix
+    )
+
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 10000)),
+        debug=False
+    )
