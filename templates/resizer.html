@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Free Image Resizer - Resize Images Online | Insta Download Dr</title>
+
+<meta name="description" content="Resize JPG, PNG and WebP images online for free. Change image width and height for Instagram, YouTube and more.">
+
+<link rel="canonical" href="https://instadownload-dr.onrender.com/image-resizer">
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f6f7fb;
+    color: #202124;
+}
+
+header {
+    background: linear-gradient(120deg, #833ab4, #fd1d1d, #fcb045);
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+nav {
+    background: white;
+    text-align: center;
+    padding: 15px;
+}
+
+nav a {
+    display: inline-block;
+    margin: 8px;
+    color: #833ab4;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px #00000010;
+}
+
+h2 {
+    text-align: center;
+}
+
+.upload-box {
+    border: 2px dashed #833ab4;
+    background: #faf5ff;
+    padding: 30px 15px;
+    text-align: center;
+    border-radius: 15px;
+}
+
+input[type="file"] {
+    max-width: 100%;
+}
+
+.dimensions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+input[type="number"], select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-top: 8px;
+}
+
+.lock {
+    display: block;
+    margin: 20px 0;
+}
+
+.presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.preset {
+    background: #f3e8ff;
+    color: #833ab4;
+    border: 1px solid #e9d5ff;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button, .download-btn {
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.main-btn {
+    width: 100%;
+    background: linear-gradient(120deg, #833ab4, #e1306c);
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.preview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.preview {
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 12px;
+    text-align: center;
+    min-width: 0;
+}
+
+.preview img {
+    width: 100%;
+    height: 230px;
+    object-fit: contain;
+    background: #f5f5f5;
+    border-radius: 8px;
+}
+
+.download-btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: white;
+    background: #16a34a;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+#status {
+    text-align: center;
+    margin-top: 20px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.info {
+    background: white;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 15px;
+    line-height: 1.8;
+}
+
+footer {
+    background: #171722;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+footer a {
+    color: white;
+    display: inline-block;
+    margin: 8px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media(max-width: 500px) {
+
+    .card {
+        padding: 15px;
+    }
+
+    .preview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1><a href="/">Insta Download Dr</a></h1>
+    <p>Free Online Image Resizer</p>
+</header>
+
+<nav>
+    <a href="/">Instagram Downloader</a>
+    <a href="/image-compressor">Image Compressor</a>
+    <a href="/image-resizer">Image Resizer</a>
+</nav>
+
+<main class="container">
+
+<div class="card">
+
+    <h2>Resize Image Online</h2>
+
+    <p style="text-align:center;">
+        Change your image dimensions for free.
+    </p>
+
+    <div class="upload-box">
+
+        <h3>Choose Your Image</h3>
+
+        <input type="file"
+            id="imageInput"
+            accept="image/jpeg,image/png,image/webp">
+
+        <p>JPG, PNG and WebP</p>
+
+        <small>Maximum input size: 25 MB</small>
+
+    </div>
+
+    <div class="dimensions">
+
+        <div>
+            <label for="width">Width (px)</label>
+            <input type="number"
+                id="width"
+                min="1"
+                max="4096"
+                value="1080">
+        </div>
+
+        <div>
+            <label for="height">Height (px)</label>
+            <input type="number"
+                id="height"
+                min="1"
+                max="4096"
+                value="1080">
+        </div>
+
+    </div>
+
+    <label class="lock">
+        <input type="checkbox"
+            id="lockRatio" checked>
+        Maintain Aspect Ratio
+    </label>
+
+    <h3>Popular Image Sizes</h3>
+
+    <div class="presets">
+
+        <button class="preset"
+            onclick="setSize(1080,1080)">
+            Instagram Post<br>1080 × 1080
+        </button>
+
+        <button class="preset"
+            onclick="setSize(1080,1920)">
+            Instagram Story<br>1080 × 1920
+        </button>
+
+        <button class="preset"
+            onclick="setSize(1280,720)">
+            YouTube Thumbnail<br>1280 × 720
+        </button>
+
+        <button class="preset"
+            onclick="setSize(320,320)">
+            Instagram DP<br>320 × 320
+        </button>
+
+        <button class="preset"
+            onclick="setSize(1920,1080)">
+            Full HD<br>1920 × 1080
+        </button>
+
+        <button class="preset"
+            onclick="setSize(512,512)">
+            Square Image<br>512 × 512
+        </button>
+
+    </div>
+
+    <label for="fit">Resize Mode</label>
+
+    <select id="fit">
+        <option value="contain">Fit - Keep Full Image</option>
+        <option value="cover">Crop - Fill Entire Image</option>
+        <option value="stretch">Stretch - Exact Size</option>
+    </select>
+
+    <p></p>
+
+    <label for="format">Output Format</label>
+
+    <select id="format">
+        <option value="image/jpeg">JPG</option>
+        <option value="image/png">PNG</option>
+        <option value="image/webp">WebP</option>
+    </select>
+
+    <button class="main-btn"
+        id="resizeButton"
+        onclick="resizeImage()">
+        Resize Image
+    </button>
+
+    <div id="status" role="status"></div>
+
+    <div class="preview-grid"
+        id="previewGrid" hidden>
+
+        <div class="preview">
+
+            <h3>Original Image</h3>
+
+            <img id="originalPreview"
+                alt="Original image">
+
+            <p id="originalInfo"></p>
+
+        </div>
+
+        <div class="preview">
+
+            <h3>Resized Image</h3>
+
+            <img id="resizedPreview"
+                alt="Resized image">
+
+            <p id="resizedInfo"></p>
+
+        </div>
+
+    </div>
+
+    <a id="downloadButton"
+        class="download-btn" hidden>
+        Download Resized Image
+    </a>
+
+</div>
+
+<div class="info">
+
+    <h2>How to Resize an Image?</h2>
+
+    <p>1. Select an image from your device.</p>
+    <p>2. Enter your desired width and height.</p>
+    <p>3. Choose a resize mode and output format.</p>
+    <p>4. Click Resize Image.</p>
+    <p>5. Download your resized image.</p>
+
+</div>
+
+<div class="info">
+
+    <h2>Free Online Image Resizer</h2>
+
+    <p>Resize photos for Instagram posts, stories,
+    profile pictures, YouTube thumbnails and websites.</p>
+
+    <h3>Is this image resizer free?</h3>
+
+    <p>Yes. No registration or payment is required.</p>
+
+    <h3>Are my images uploaded?</h3>
+
+    <p>No. Image resizing takes place directly
+    in your browser.</p>
+
+    <h3>What are the resize modes?</h3>
+
+    <p>Fit preserves the entire image with padding.
+    Crop fills the selected dimensions by cropping
+    the edges. Stretch changes the image proportions.</p>
+
+    <h3>What image formats are supported?</h3>
+
+    <p>JPG, PNG and WebP. Output dimensions
+    are limited to 4096 pixels per side.</p>
+
+</div>
+
+</main>
+
+<footer>
+
+    <a href="/">Home</a>
+    <a href="/about">About Us</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/contact">Contact Us</a>
+    <a href="/terms">Terms & Conditions</a>
+    <a href="/dmca">Copyright Policy</a>
+
+    <p>© 2026 Insta Download Dr</p>
+
+</footer>
+
+<script>
+
+const imageInput = document.getElementById("imageInput");
+const widthInput = document.getElementById("width");
+const heightInput = document.getElementById("height");
+const lockRatio = document.getElementById("lockRatio");
+const statusBox = document.getElementById("status");
+const resizeButton = document.getElementById("resizeButton");
+const downloadButton = document.getElementById("downloadButton");
+
+let sourceImage = null;
+let sourceFile = null;
+let originalURL = null;
+let resizedURL = null;
+let aspectRatio = 1;
+let loadVersion = 0;
+
+function resetResult() {
+
+    if (resizedURL) {
+        URL.revokeObjectURL(resizedURL);
+        resizedURL = null;
+    }
+
+    document.getElementById("previewGrid").hidden = true;
+
+    downloadButton.hidden = true;
+    downloadButton.removeAttribute("href");
+
+    statusBox.textContent = "";
+
+}
+
+function showError(message) {
+
+    statusBox.style.color = "red";
+    statusBox.textContent = message;
+
+}
+
+imageInput.addEventListener("change", async function () {
+
+    const version = ++loadVersion;
+
+    resetResult();
+
+    sourceImage = null;
+    sourceFile = null;
+
+    if (originalURL) {
+        URL.revokeObjectURL(originalURL);
+        originalURL = null;
+    }
+
+    const file = imageInput.files[0];
+
+    if (!file) return;
+
+    const allowed = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowed.includes(file.type)) {
+        showError("Unsupported image format.");
+        return;
+    }
+
+    if (file.size > 25 * 1024 * 1024) {
+        showError("Please select an image under 25 MB.");
+        return;
+    }
+
+    resizeButton.disabled = true;
+
+    const url = URL.createObjectURL(file);
+
+    try {
+
+        const img = new Image();
+
+        await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = url;
+        });
+
+        if (version !== loadVersion) {
+            URL.revokeObjectURL(url);
+            return;
+        }
+
+        originalURL = url;
+        sourceImage = img;
+        sourceFile = file;
+
+        aspectRatio =
+            img.naturalWidth / img.naturalHeight;
+
+        const scale = Math.min(
+            1,
+            4096 / Math.max(
+                img.naturalWidth,
+                img.naturalHeight
+            )
+        );
+
+        widthInput.value = Math.max(
+            1, Math.round(img.naturalWidth * scale)
+        );
+
+        heightInput.value = Math.max(
+            1, Math.round(img.naturalHeight * scale)
+        );
+
+        statusBox.style.color = "#833ab4";
+
+        statusBox.textContent =
+            "Original size: " +
+            img.naturalWidth + " × " +
+            img.naturalHeight + " px";
+
+    } catch {
+
+        URL.revokeObjectURL(url);
+
+        if (version === loadVersion) {
+            showError("Unable to open this image.");
+        }
+
+    } finally {
+
+        if (version === loadVersion) {
+            resizeButton.disabled = false;
+        }
+
+    }
+
+});
+
+widthInput.addEventListener("input", function () {
+
+    resetResult();
+
+    if (lockRatio.checked && sourceImage) {
+
+        heightInput.value = Math.max(
+            1,
+            Math.round(Number(widthInput.value) / aspectRatio)
+        );
+
+    }
+
+});
+
+heightInput.addEventListener("input", function () {
+
+    resetResult();
+
+    if (lockRatio.checked && sourceImage) {
+
+        widthInput.value = Math.max(
+            1,
+            Math.round(Number(heightInput.value) * aspectRatio)
+        );
+
+    }
+
+});
+
+lockRatio.addEventListener("change", function () {
+
+    resetResult();
+
+    if (lockRatio.checked && sourceImage) {
+
+        heightInput.value = Math.max(
+            1,
+            Math.round(Number(widthInput.value) / aspectRatio)
+        );
+
+    }
+
+});
+
+document.getElementById("format")
+    .addEventListener("change", resetResult);
+
+document.getElementById("fit")
+    .addEventListener("change", resetResult);
+
+function setSize(width, height) {
+
+    resetResult();
+
+    lockRatio.checked = false;
+
+    widthInput.value = width;
+    heightInput.value = height;
+
+}
+
+function formatSize(bytes) {
+
+    if (bytes >= 1024 * 1024) {
+
+        return (bytes / (1024 * 1024))
+            .toFixed(2) + " MB";
+
+    }
+
+    return (bytes / 1024).toFixed(2) + " KB";
+
+}
+
+async function resizeImage() {
+
+    resetResult();
+
+    if (!sourceImage || !sourceFile) {
+
+        showError("Please select an image first.");
+        return;
+
+    }
+
+    const width = Number(widthInput.value);
+    const height = Number(heightInput.value);
+
+    if (!Number.isInteger(width) ||
+        !Number.isInteger(height) ||
+        width < 1 || height < 1 ||
+        width > 4096 || height > 4096) {
+
+        showError("Enter dimensions between 1 and 4096 pixels.");
+        return;
+
+    }
+
+    const format =
+        document.getElementById("format").value;
+
+    const fit =
+        document.getElementById("fit").value;
+
+    const controls = document.querySelectorAll(
+        ".card input, .card select, .card button"
+    );
+
+    controls.forEach(control => {
+        control.disabled = true;
+    });
+
+    statusBox.style.color = "#833ab4";
+    statusBox.textContent = "Resizing image...";
+
+    const canvas = document.createElement("canvas");
+
+    try {
+
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext("2d");
+
+        if (!ctx) {
+            throw new Error("Canvas unavailable.");
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        if (format === "image/jpeg") {
+
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, width, height);
+
+        }
+
+        const iw = sourceImage.naturalWidth;
+        const ih = sourceImage.naturalHeight;
+
+        if (fit === "stretch") {
+
+            ctx.drawImage(
+                sourceImage, 0, 0, width, height
+            );
+
+        } else {
+
+            const scale = fit === "cover"
+                ? Math.max(width / iw, height / ih)
+                : Math.min(width / iw, height / ih);
+
+            const dw = iw * scale;
+            const dh = ih * scale;
+
+            const x = (width - dw) / 2;
+            const y = (height - dh) / 2;
+
+            ctx.drawImage(
+                sourceImage, x, y, dw, dh
+            );
+
+        }
+
+        const blob = await new Promise(resolve => {
+
+            canvas.toBlob(resolve, format, 0.92);
+
+        });
+
+        if (!blob) {
+            throw new Error("Resize failed.");
+        }
+
+        if (blob.type !== format) {
+            throw new Error("Output format unsupported.");
+        }
+
+        resizedURL = URL.createObjectURL(blob);
+
+        document.getElementById("originalPreview").src =
+            originalURL;
+
+        document.getElementById("resizedPreview").src =
+            resizedURL;
+
+        document.getElementById("originalInfo").textContent =
+            iw + " × " + ih + " px | " +
+            formatSize(sourceFile.size);
+
+        document.getElementById("resizedInfo").textContent =
+            width + " × " + height + " px | " +
+            formatSize(blob.size);
+
+        const extension = format === "image/jpeg"
+            ? "jpg"
+            : format.split("/")[1];
+
+        downloadButton.href = resizedURL;
+
+        downloadButton.download =
+            sourceFile.name.replace(/\.[^.]+$/, "") +
+            "-" + width + "x" + height +
+            "." + extension;
+
+        document.getElementById("previewGrid").hidden = false;
+
+        downloadButton.hidden = false;
+
+        statusBox.style.color = "green";
+        statusBox.textContent = "Image resized successfully!";
+
+    } catch (error) {
+
+        showError(
+            "Unable to resize image. Try another image or format."
+        );
+
+    } finally {
+
+        canvas.width = 0;
+        canvas.height = 0;
+
+        controls.forEach(control => {
+            control.disabled = false;
+        });
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
