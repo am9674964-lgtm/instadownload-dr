@@ -243,8 +243,9 @@ footer {
     onclick="pasteLink()">Paste</button>
 
   
+
 <button type="button" class="clear-btn"
-    onclick="document.getElementById('url').value = ''; document.getElementById('url').focus();">
+    onclick="clearLink()" aria-label="Clear link">
     ✕
 </button>
 
@@ -471,7 +472,6 @@ async function getMedia() {
 
 }
 
-</script>
     function clearLink() {
     document.getElementById("url").value = "";
     document.getElementById("status").textContent = "";
@@ -479,6 +479,7 @@ async function getMedia() {
     document.getElementById("downloadAll").replaceChildren();
     document.getElementById("url").focus();
 }
-
+    
+</script>
 </body>
 </html>
