@@ -406,6 +406,12 @@ def image_compressor():
     return render_template("compressor.html")
 
 
+@app.route("/image-resizer")
+def image_resizer():
+    return render_template("resizer.html")
+
+
+
 
 
 if __name__ == "__main__":
