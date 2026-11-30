@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 from PIL import Image
 from flask import Flask, request, jsonify
-from flask import send_file, render_template
+from flask import send_from_directory
 from yt_dlp import YoutubeDL
 
 app = Flask(__name__)
@@ -349,27 +349,22 @@ def preview(filename):
     return send_file(path)
 
 
-@app.route("/download/<job_id>")
-def get_file(job_id):
 
-    if not re.fullmatch(r"[a-f0-9]{32}", job_id):
-        return jsonify(error="Invalid ID"), 400
+@app.route("/sitemap.xml")
+def sitemap():
+    return send_from_directory(
+        app.root_path, "sitemap.xml",
+        mimetype="application/xml"
+    )
 
-    files = list(DOWNLOADS.glob(job_id + ".*"))
 
-    for file in files:
-        if get_media_path(file.name):
-            return send_file(
-                file,
-                as_attachment=True
-            )
-
-    return jsonify(error="File not found"), 404
+@app.route("/robots.txt")
+def robots():
+    return send_from_directory(
+        app.root_path, "robots.txt",
+        mimetype="text/plain"
+    )
 
 
 if __name__ == "__main__":
-    app.run(
-        host="0.0.0.0",
-        port=int(os.environ.get("PORT", 10000)),
-        debug=False
-    )
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
