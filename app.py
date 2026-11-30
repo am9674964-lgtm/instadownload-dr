@@ -127,28 +127,42 @@ def home():
 @app.route("/api/download", methods=["POST"])
 def download():
 
+    
     data = request.get_json(silent=True) or {}
-    url = str(data.get("url", "")).strip()
+    raw_url = str(data.get("url") or "").strip()
 
-    try:
-        parsed = urlparse(url)
+    match = re.search(
+        r"(?:https?://)?(?:www\.|m\.)?instagram\.com/[^\s<>\"']+",
+        raw_url,
+        re.IGNORECASE
+    )
 
-        if (
-            parsed.scheme != "https"
-            or parsed.hostname not in ALLOWED_HOSTS
-            or not parsed.path.startswith(
-                ("/p/", "/reel/", "/reels/",
-                 "/stories/", "/tv/")
-            )
-        ):
-            raise ValueError()
-
-    except Exception:
+    if not match:
         return jsonify(
-            error="Invalid Instagram URL"
+            error="Please paste a valid Instagram link."
+        ), 400
+
+    url = match.group(0)
+
+    if not url.lower().startswith(("https://", "http://")):
+        url = "https://" + url
+
+    parsed = urlparse(url)
+
+    if parsed.hostname not in ALLOWED_HOSTS:
+        return jsonify(
+            error="Invalid Instagram domain."
+        ), 400
+
+    if not parsed.path.startswith(
+        ("/p/", "/reel/", "/reels/", "/stories/", "/tv/")
+    ):
+        return jsonify(
+            error="Please use a direct Post, Reel or Story link."
         ), 400
 
     url = "https://www.instagram.com" + parsed.path
+
 
     for file in DOWNLOADS.iterdir():
         try:
