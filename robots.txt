@@ -1,0 +1,9 @@
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /media/
+Disallow: /preview/
+Disallow: /download/
+
+Sitemap: https://instadownload-dr.onrender.com/sitemap.xml
