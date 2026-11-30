@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Free Image Compressor - Reduce Image Size Online | Insta Download Dr</title>
+
+<meta name="description" content="Compress JPG, PNG and WebP images online for free. Reduce image file size directly in your browser without uploading photos.">
+
+<link rel="canonical" href="https://instadownload-dr.onrender.com/image-compressor">
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f6f7fb;
+    color: #202124;
+}
+
+header {
+    background: linear-gradient(120deg, #833ab4, #fd1d1d, #fcb045);
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+header h1 {
+    margin: 0;
+}
+
+nav {
+    background: white;
+    padding: 15px;
+    text-align: center;
+}
+
+nav a {
+    color: #833ab4;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 10px;
+    display: inline-block;
+}
+
+.container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px #00000010;
+}
+
+h2 {
+    text-align: center;
+}
+
+.upload-box {
+    border: 2px dashed #833ab4;
+    border-radius: 15px;
+    padding: 35px 15px;
+    text-align: center;
+    background: #faf5ff;
+}
+
+input[type="file"] {
+    max-width: 100%;
+}
+
+.quality-box {
+    margin-top: 25px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #833ab4;
+}
+
+button, .download-btn {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+}
+
+button {
+    background: linear-gradient(120deg, #833ab4, #e1306c);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.download-btn {
+    background: #16a34a;
+}
+
+.preview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.preview {
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    min-width: 0;
+}
+
+.preview img {
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+    background: #f5f5f5;
+    border-radius: 8px;
+}
+
+#status {
+    text-align: center;
+    margin-top: 20px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.info {
+    background: white;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 15px;
+    line-height: 1.8;
+}
+
+footer {
+    background: #171722;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+footer a {
+    color: white;
+    display: inline-block;
+    margin: 8px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media(max-width: 500px) {
+
+    .card {
+        padding: 15px;
+    }
+
+    .preview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1><a href="/">Insta Download Dr</a></h1>
+    <p>Free Online Image Compressor</p>
+</header>
+
+<nav>
+    <a href="/">Instagram Downloader</a>
+    <a href="/image-compressor">Image Compressor</a>
+</nav>
+
+<main class="container">
+
+<div class="card">
+
+    <h2>Compress Image Online</h2>
+
+    <p style="text-align:center;">
+        Reduce your image size for free.
+    </p>
+
+    <div class="upload-box">
+
+        <h3>Choose Your Image</h3>
+
+        <input type="file"
+            id="imageInput"
+            accept="image/jpeg,image/png,image/webp">
+
+        <p>JPG, JPEG, PNG and WebP</p>
+
+        <small>Maximum input size: 25 MB</small>
+
+    </div>
+
+    <div class="quality-box">
+
+        <label for="quality">
+            Image Quality:
+            <strong id="qualityValue">70%</strong>
+        </label>
+
+        <input type="range"
+            id="quality"
+            min="10"
+            max="100"
+            value="70">
+
+    </div>
+
+    <button id="compressButton"
+        onclick="compressImage()">
+        Compress Image
+    </button>
+
+    <div id="status" role="status"></div>
+
+    <div class="preview-grid"
+        id="previewGrid"
+        hidden>
+
+        <div class="preview">
+
+            <h3>Original Image</h3>
+
+            <img id="originalPreview"
+                alt="Original image">
+
+            <p id="originalSize"></p>
+
+        </div>
+
+        <div class="preview">
+
+            <h3>Compressed Image</h3>
+
+            <img id="compressedPreview"
+                alt="Compressed image">
+
+            <p id="compressedSize"></p>
+
+        </div>
+
+    </div>
+
+    <a id="downloadButton"
+        class="download-btn"
+        download="compressed-image.jpg"
+        hidden>
+
+        Download Compressed Image
+
+    </a>
+
+</div>
+
+<div class="info">
+
+    <h2>How to Compress an Image?</h2>
+
+    <p>1. Select a JPG, PNG or WebP image.</p>
+
+    <p>2. Choose your preferred image quality.</p>
+
+    <p>3. Click Compress Image.</p>
+
+    <p>4. Preview and download your compressed image.</p>
+
+</div>
+
+<div class="info">
+
+    <h2>Why Use Our Image Compressor?</h2>
+
+    <p>Reduce image file sizes for websites, social media,
+    email attachments and everyday use.</p>
+
+    <p>Your image is processed directly in your browser.
+    The compression tool does not upload your photo
+    to our server.</p>
+
+    <h3>Is the image compressor free?</h3>
+
+    <p>Yes. You can use this tool without registration
+    or payment.</p>
+
+    <h3>Which image formats are supported?</h3>
+
+    <p>JPG, JPEG, PNG and WebP are supported as inputs.
+    Compressed images are saved in JPEG format.
+    Transparent backgrounds become white.</p>
+
+</div>
+
+</main>
+
+<footer>
+
+    <a href="/">Home</a>
+    <a href="/about">About Us</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/contact">Contact Us</a>
+    <a href="/terms">Terms & Conditions</a>
+    <a href="/dmca">Copyright Policy</a>
+
+    <p>© 2026 Insta Download Dr</p>
+
+</footer>
+
+<script>
+
+const imageInput =
+    document.getElementById("imageInput");
+
+const quality =
+    document.getElementById("quality");
+
+const qualityValue =
+    document.getElementById("qualityValue");
+
+const statusBox =
+    document.getElementById("status");
+
+const downloadButton =
+    document.getElementById("downloadButton");
+
+const compressButton =
+    document.getElementById("compressButton");
+
+let originalURL = null;
+let compressedURL = null;
+
+quality.addEventListener("input", function () {
+
+    qualityValue.textContent = quality.value + "%";
+
+});
+
+imageInput.addEventListener("change", function () {
+
+    resetResult();
+
+});
+
+function resetResult() {
+
+    if (originalURL) {
+        URL.revokeObjectURL(originalURL);
+        originalURL = null;
+    }
+
+    if (compressedURL) {
+        URL.revokeObjectURL(compressedURL);
+        compressedURL = null;
+    }
+
+    document.getElementById("previewGrid").hidden = true;
+
+    downloadButton.hidden = true;
+    downloadButton.removeAttribute("href");
+
+    statusBox.textContent = "";
+
+}
+
+function formatSize(bytes) {
+
+    if (bytes >= 1024 * 1024) {
+
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+
+    }
+
+    return (bytes / 1024).toFixed(2) + " KB";
+
+}
+
+async function compressImage() {
+
+    const file = imageInput.files[0];
+
+    resetResult();
+
+    if (!file) {
+
+        statusBox.style.color = "red";
+        statusBox.textContent = "Please select an image.";
+        return;
+
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+        statusBox.style.color = "red";
+        statusBox.textContent = "Unsupported image format.";
+        return;
+
+    }
+
+    if (file.size > 25 * 1024 * 1024) {
+
+        statusBox.style.color = "red";
+        statusBox.textContent = "Please select an image under 25 MB.";
+        return;
+
+    }
+
+    compressButton.disabled = true;
+    imageInput.disabled = true;
+    quality.disabled = true;
+
+    statusBox.style.color = "#833ab4";
+    statusBox.textContent = "Compressing image...";
+
+    try {
+
+        originalURL = URL.createObjectURL(file);
+
+        const img = new Image();
+
+        await new Promise((resolve, reject) => {
+
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = originalURL;
+
+        });
+
+        const canvas = document.createElement("canvas");
+
+        const maxDimension = 4096;
+
+        const scale = Math.min(
+            1,
+            maxDimension / Math.max(
+                img.naturalWidth,
+                img.naturalHeight
+            )
+        );
+
+        canvas.width = Math.max(
+            1, Math.round(img.naturalWidth * scale)
+        );
+
+        canvas.height = Math.max(
+            1, Math.round(img.naturalHeight * scale)
+        );
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+
+        ctx.fillRect(
+            0, 0, canvas.width, canvas.height
+        );
+
+        ctx.drawImage(
+            img, 0, 0, canvas.width, canvas.height
+        );
+
+        const blob = await new Promise(resolve => {
+
+            canvas.toBlob(
+                resolve,
+                "image/jpeg",
+                Number(quality.value) / 100
+            );
+
+        });
+
+        if (!blob) {
+
+            throw new Error("Compression failed.");
+
+        }
+
+        compressedURL = URL.createObjectURL(blob);
+
+        document.getElementById("originalPreview").src =
+            originalURL;
+
+        document.getElementById("compressedPreview").src =
+            compressedURL;
+
+        document.getElementById("originalSize").textContent =
+            formatSize(file.size);
+
+        document.getElementById("compressedSize").textContent =
+            formatSize(blob.size);
+
+        const saved =
+            (1 - blob.size / file.size) * 100;
+
+        if (saved > 0) {
+
+            statusBox.style.color = "green";
+
+            statusBox.textContent =
+                "Image size reduced by " +
+                saved.toFixed(1) + "%";
+
+        } else {
+
+            statusBox.style.color = "#b45309";
+
+            statusBox.textContent =
+                "Output is not smaller. Try a lower quality.";
+
+        }
+
+        document.getElementById("previewGrid").hidden = false;
+
+        downloadButton.href = compressedURL;
+
+        downloadButton.download =
+            file.name.replace(/\.[^.]+$/, "") +
+            "-compressed.jpg";
+
+        downloadButton.hidden = false;
+
+        canvas.width = 0;
+        canvas.height = 0;
+
+    } catch (error) {
+
+        statusBox.style.color = "red";
+
+        statusBox.textContent =
+            "Unable to compress this image. Try another image.";
+
+    } finally {
+
+        compressButton.disabled = false;
+        imageInput.disabled = false;
+        quality.disabled = false;
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
