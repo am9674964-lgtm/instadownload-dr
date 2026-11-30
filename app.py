@@ -13,7 +13,7 @@ from PIL import Image
 from flask import Flask, request, jsonify
 from flask import send_from_directory
 from yt_dlp import YoutubeDL
-
+from flask import render_template
 app = Flask(__name__)
 
 DOWNLOADS = Path(__file__).resolve().parent / "downloads"
@@ -364,6 +364,42 @@ def robots():
         app.root_path, "robots.txt",
         mimetype="text/plain"
     )
+
+@app.route("/about")
+def about_page():
+    return render_template(
+        "page.html", title="About Us", page="about"
+    )
+
+
+@app.route("/privacy")
+def privacy_page():
+    return render_template(
+        "page.html", title="Privacy Policy", page="privacy"
+    )
+
+
+@app.route("/contact")
+def contact_page():
+    return render_template(
+        "page.html", title="Contact Us", page="contact"
+    )
+
+
+@app.route("/terms")
+def terms_page():
+    return render_template(
+        "page.html", title="Terms and Conditions", page="terms"
+    )
+
+
+@app.route("/dmca")
+def dmca_page():
+    return render_template(
+        "page.html", title="Copyright and DMCA Policy", page="dmca"
+    )
+
+
 
 
 if __name__ == "__main__":
