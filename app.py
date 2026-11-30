@@ -1,12 +1,17 @@
+
 import os
 import re
 import uuid
 import time
+import zipfile
+import instaloader
+
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
-from html.parser import HTMLParser
-from flask import Flask, request, jsonify, send_file, render_template
+from PIL import Image
+from flask import Flask, request, jsonify
+from flask import send_file, render_template
 from yt_dlp import YoutubeDL
 
 app = Flask(__name__)
@@ -20,76 +25,98 @@ ALLOWED_HOSTS = {
     "m.instagram.com"
 }
 
-class PhotoParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.image = None
 
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == "meta" and attrs.get("property") == "og:image":
-            self.image = attrs.get("content")
+def save_photo(url, path):
 
-
-def download_photo(url, job_id):
-    req = Request(url, headers={
-        "User-Agent": "Mozilla/5.0"
-    })
-
-    with urlopen(req, timeout=15) as response:
-        html = response.read(3000000).decode(
-            "utf-8", errors="ignore"
-        )
-
-    parser = PhotoParser()
-    parser.feed(html)
-
-    if not parser.image:
-        return None
-
-    parsed = urlparse(parser.image)
+    parsed = urlparse(url)
     host = parsed.hostname or ""
 
     if parsed.scheme != "https":
-        return None
+        raise ValueError("Invalid image URL")
 
     if not (
         host.endswith(".cdninstagram.com")
         or host.endswith(".fbcdn.net")
     ):
-        return None
+        raise ValueError("Invalid image host")
 
-    req = Request(parser.image, headers={
+    req = Request(url, headers={
         "User-Agent": "Mozilla/5.0"
     })
 
-    with urlopen(req, timeout=15) as response:
+    with urlopen(req, timeout=20) as response:
+
         content_type = response.headers.get(
             "Content-Type", ""
         )
 
-        extensions = {
-            "image/jpeg": ".jpg",
-            "image/png": ".png",
-            "image/webp": ".webp"
-        }
-
-        ext = extensions.get(
-            content_type.split(";")[0]
-        )
-
-        if not ext:
-            return None
+        if not content_type.startswith("image/"):
+            raise ValueError("Invalid image")
 
         data = response.read(25000001)
 
         if len(data) > 25000000:
-            return None
+            raise ValueError("Image too large")
 
-    path = DOWNLOADS / f"{job_id}{ext}"
     path.write_bytes(data)
 
+    try:
+        with Image.open(path) as image:
+            image.verify()
+
+        with Image.open(path) as image:
+            image.load()
+            image.convert("RGB").save(
+                path,
+                format="JPEG",
+                quality=98
+            )
+
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+
     return path
+
+
+def download_post(shortcode, job_id):
+
+    loader = instaloader.Instaloader(
+        quiet=True,
+        max_connection_attempts=1,
+        request_timeout=15
+    )
+
+    post = instaloader.Post.from_shortcode(
+        loader.context,
+        shortcode
+    )
+
+    files = []
+
+    if post.typename == "GraphSidecar":
+
+        for index, node in enumerate(
+            post.get_sidecar_nodes(), start=1
+        ):
+
+            if not node.is_video:
+
+                path = DOWNLOADS / (
+                    f"{job_id}-{index}.jpg"
+                )
+
+                save_photo(node.display_url, path)
+                files.append(path)
+
+    elif not post.is_video:
+
+        path = DOWNLOADS / f"{job_id}-1.jpg"
+
+        save_photo(post.url, path)
+        files.append(path)
+
+    return files
 
 
 @app.route("/")
@@ -101,7 +128,7 @@ def home():
 def download():
 
     data = request.get_json(silent=True) or {}
-    url = data.get("url", "").strip()
+    url = str(data.get("url", "")).strip()
 
     try:
         parsed = urlparse(url)
@@ -110,20 +137,19 @@ def download():
             parsed.scheme != "https"
             or parsed.hostname not in ALLOWED_HOSTS
             or not parsed.path.startswith(
-                ("/p/", "/reel/", "/reels/", "/stories/", "/tv/")
+                ("/p/", "/reel/", "/reels/",
+                 "/stories/", "/tv/")
             )
         ):
             raise ValueError()
 
     except Exception:
-        return jsonify({
-            "error": "Invalid Instagram URL"
-        }), 400
+        return jsonify(
+            error="Invalid Instagram URL"
+        ), 400
 
-    # Remove unnecessary tracking parameters
     url = "https://www.instagram.com" + parsed.path
 
-    # Delete old download files
     for file in DOWNLOADS.iterdir():
         try:
             if time.time() - file.stat().st_mtime > 600:
@@ -132,96 +158,199 @@ def download():
             pass
 
     job_id = uuid.uuid4().hex
+    files = []
 
-    options = {
-        "format": "best[ext=mp4]/best",
-        "outtmpl": str(
-            DOWNLOADS / f"{job_id}.%(ext)s"
-        ),
-        "noplaylist": True,
-        "quiet": True,
-        "socket_timeout": 15,
-        "retries": 1,
-        "max_filesize": 100 * 1024 * 1024
-    }
+    # Photo and Carousel download
 
-    try:
-        with YoutubeDL(options) as ydl:
-            ydl.extract_info(url, download=True)
+    if parsed.path.startswith("/p/"):
 
-    except Exception as error:
-        app.logger.warning(
-            "Instagram extraction failed: %s",
-            type(error).__name__
-        )
-
-    files = [
-        file for file in DOWNLOADS.glob(job_id + ".*")
-        if file.suffix.lower() in (
-            ".mp4", ".webm", ".jpg",
-            ".jpeg", ".png", ".webp"
-        )
-    ]
-
-    # Photo Post fallback
-    if not files and parsed.path.startswith("/p/"):
         try:
-            photo = download_photo(url, job_id)
+            shortcode = parsed.path.split("/")[2]
 
-            if photo:
-                files = [photo]
+            files = download_post(
+                shortcode,
+                job_id
+            )
 
-        except Exception:
-            pass
+        except Exception as error:
+            app.logger.warning(
+                "Photo extraction failed: %s",
+                str(error)
+            )
+
+            for file in DOWNLOADS.glob(job_id + "-*"):
+                file.unlink(missing_ok=True)
+
+            files = []
+
+    # Existing video download
+
+    if not files:
+
+        options = {
+            "format": "best[ext=mp4]/best",
+            "outtmpl": str(
+                DOWNLOADS / f"{job_id}.%(ext)s"
+            ),
+            "noplaylist": True,
+            "quiet": True,
+            "socket_timeout": 15,
+            "retries": 1,
+            "max_filesize": 100 * 1024 * 1024
+        }
+
+        try:
+            with YoutubeDL(options) as ydl:
+                ydl.extract_info(
+                    url,
+                    download=True
+                )
+
+        except Exception as error:
+            app.logger.warning(
+                "Video extraction failed: %s",
+                str(error)
+            )
+
+        files = [
+            file
+            for file in DOWNLOADS.glob(job_id + ".*")
+            if file.suffix.lower() in (
+                ".mp4", ".webm", ".jpg",
+                ".jpeg", ".png", ".webp"
+            )
+        ]
 
     if not files:
 
         if parsed.path.startswith("/stories/"):
-            return jsonify({
-                "error": (
-                    "Story unavailable. Instagram may "
-                    "require login or the story has expired."
+            return jsonify(
+                error="Story unavailable or login required."
+            ), 422
+
+        return jsonify(
+            error="Instagram media unavailable. Please try another public post."
+        ), 422
+
+    # Individual download links
+
+    items = []
+
+    for index, file in enumerate(files, start=1):
+
+        items.append({
+            "name": f"Media {index}",
+            "type": (
+                "photo"
+                if file.suffix.lower() in (
+                    ".jpg", ".jpeg", ".png", ".webp"
                 )
-            }), 422
+                else "video"
+            ),
+            "download_url": f"/media/{file.name}",
+            "preview_url": f"/preview/{file.name}"
+        })
 
-        return jsonify({
-            "error": (
-                "Download unavailable. Instagram may "
-                "have restricted access to this media."
-            )
-        }), 422
+    # Multiple photos ZIP download
 
-    file = files[0]
+    if len(files) > 1:
+
+        archive = DOWNLOADS / f"{job_id}.zip"
+
+        with zipfile.ZipFile(
+            archive,
+            "w",
+            zipfile.ZIP_DEFLATED
+        ) as z:
+
+            for index, file in enumerate(
+                files, start=1
+            ):
+                z.write(
+                    file,
+                    arcname=f"photo-{index}{file.suffix}"
+                )
+
+        filename = "instadownload-dr-photos.zip"
+        download_url = f"/media/{archive.name}"
+
+    else:
+
+        filename = "instadownload-dr" + files[0].suffix
+        download_url = f"/media/{files[0].name}"
 
     return jsonify({
         "message": "Download Ready",
-        "download_url": f"/download/{job_id}",
-        "filename": "instadownload-dr" + file.suffix
+        "download_url": download_url,
+        "filename": filename,
+        "count": len(files),
+        "items": items
     })
+
+
+def get_media_path(filename):
+
+    if not re.fullmatch(
+        r"[a-f0-9]{32}(-[0-9]+)?\.(jpg|jpeg|png|webp|mp4|webm|zip)",
+        filename
+    ):
+        return None
+
+    path = DOWNLOADS / filename
+
+    if not path.is_file():
+        return None
+
+    return path
+
+
+@app.route("/media/<filename>")
+def media(filename):
+
+    path = get_media_path(filename)
+
+    if path is None:
+        return jsonify(error="File not found"), 404
+
+    return send_file(
+        path,
+        as_attachment=True,
+        download_name="instadownload-dr-" + path.name
+    )
+
+
+@app.route("/preview/<filename>")
+def preview(filename):
+
+    path = get_media_path(filename)
+
+    if path is None:
+        return jsonify(error="File not found"), 404
+
+    if path.suffix.lower() not in (
+        ".jpg", ".jpeg", ".png", ".webp"
+    ):
+        return jsonify(error="Preview unavailable"), 400
+
+    return send_file(path)
 
 
 @app.route("/download/<job_id>")
 def get_file(job_id):
 
     if not re.fullmatch(r"[a-f0-9]{32}", job_id):
-        return jsonify({"error": "Invalid ID"}), 400
+        return jsonify(error="Invalid ID"), 400
 
-    files = [
-        file for file in DOWNLOADS.glob(job_id + ".*")
-        if file.suffix.lower() in (
-            ".mp4", ".webm", ".jpg",
-            ".jpeg", ".png", ".webp"
-        )
-    ]
+    files = list(DOWNLOADS.glob(job_id + ".*"))
 
-    if not files:
-        return jsonify({"error": "File not found"}), 404
+    for file in files:
+        if get_media_path(file.name):
+            return send_file(
+                file,
+                as_attachment=True
+            )
 
-    return send_file(
-        files[0],
-        as_attachment=True,
-        download_name="instadownload-dr" + files[0].suffix
-    )
+    return jsonify(error="File not found"), 404
 
 
 if __name__ == "__main__":
