@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ title }} | Insta Download Dr</title>
+<meta name="description" content="{{ title }} - Insta Download Dr">
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f6f7fb;
+    color: #202124;
+}
+header {
+    background: linear-gradient(120deg, #833ab4, #fd1d1d, #fcb045);
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
+header a {
+    color: white;
+    text-decoration: none;
+}
+.container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 15px;
+    line-height: 1.8;
+}
+h2 {
+    color: #833ab4;
+}
+a {
+    color: #833ab4;
+    overflow-wrap: anywhere;
+}
+footer {
+    padding: 25px;
+    text-align: center;
+    background: #171722;
+    color: white;
+}
+footer a {
+    color: white;
+    display: inline-block;
+    margin: 8px;
+    text-decoration: none;
+}
+@media(max-width: 600px) {
+    .container {
+        margin: 15px;
+        padding: 18px;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1><a href="/">Insta Download Dr</a></h1>
+    <p>Free Instagram Media Tools</p>
+</header>
+
+<main class="container">
+
+<h1>{{ title }}</h1>
+
+{% if page == "about" %}
+
+<p>Insta Download Dr is an independent online tool designed to help users download available Instagram media that they own or have permission to download.</p>
+
+<h2>Our Mission</h2>
+<p>Our goal is to provide simple, accessible and free online media tools.</p>
+
+<h2>Our Features</h2>
+<ul>
+    <li>Instagram Reels and Video Downloader</li>
+    <li>Photo Downloader</li>
+    <li>Photo Preview</li>
+    <li>Carousel Download when available</li>
+</ul>
+
+<p>We are not affiliated with Instagram or Meta.</p>
+
+{% elif page == "privacy" %}
+
+<p>This Privacy Policy explains how Insta Download Dr handles information when you use our website.</p>
+
+<h2>Information Processing</h2>
+<p>Instagram URLs submitted by users are processed by our server to retrieve available media. Our hosting provider may process IP addresses, browser information and server logs.</p>
+
+<h2>Downloaded Media</h2>
+<p>Media may be temporarily stored on our server to provide download functionality.</p>
+
+<h2>Cookies and Advertising</h2>
+<p>If advertising or analytics services are introduced, this policy will be updated to explain their data processing and applicable privacy choices.</p>
+
+<h2>Third-Party Services</h2>
+<p>Our website uses third-party hosting and may communicate with external media services. These services have their own privacy policies.</p>
+
+<h2>Contact</h2>
+<p>For privacy-related questions, email:
+<a href="mailto:abhijeetmorya55@gmail.com">abhijeetmorya55@gmail.com</a></p>
+
+{% elif page == "contact" %}
+
+<p>Have a question, suggestion or problem with our website? Contact us using the email below.</p>
+
+<h2>Email Support</h2>
+
+<p><a href="mailto:abhijeetmorya55@gmail.com">abhijeetmorya55@gmail.com</a></p>
+
+<h2>You can contact us for:</h2>
+<ul>
+    <li>Technical problems</li>
+    <li>Feature suggestions</li>
+    <li>Copyright concerns</li>
+    <li>Business and advertising inquiries</li>
+</ul>
+
+{% elif page == "terms" %}
+
+<p>By using Insta Download Dr, you agree to the following terms.</p>
+
+<h2>Acceptable Use</h2>
+<p>Only download content that you own or have permission or another lawful right to download.</p>
+
+<h2>Copyright</h2>
+<p>All media rights belong to their respective owners. Our service does not grant ownership or permission to reuse downloaded content.</p>
+
+<h2>Service Availability</h2>
+<p>Downloads may fail because of technical issues or third-party access restrictions. Continuous availability is not guaranteed.</p>
+
+<h2>Third-Party Platforms</h2>
+<p>Users must comply with applicable laws and relevant platform terms.</p>
+
+<h2>Disclaimer</h2>
+<p>Insta Download Dr is an independent service and is not affiliated with Instagram or Meta.</p>
+
+{% elif page == "dmca" %}
+
+<p>Insta Download Dr respects intellectual property rights.</p>
+
+<h2>Copyright Complaints</h2>
+<p>If you believe our service is involved in copyright infringement, please contact us.</p>
+
+<p><a href="mailto:abhijeetmorya55@gmail.com">abhijeetmorya55@gmail.com</a></p>
+
+<h2>Please include:</h2>
+<ul>
+    <li>Your name and contact information</li>
+    <li>Identification of the copyrighted work</li>
+    <li>The relevant URL or material</li>
+    <li>An explanation of the alleged infringement</li>
+    <li>A statement confirming your authority to act</li>
+</ul>
+
+<p>We will review copyright complaints and take appropriate action where required.</p>
+
+{% endif %}
+
+<p><a href="/">← Back to Home</a></p>
+
+</main>
+
+<footer>
+    <a href="/">Home</a>
+    <a href="/about">About Us</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/contact">Contact Us</a>
+    <a href="/terms">Terms & Conditions</a>
+    <a href="/dmca">Copyright Policy</a>
+    <p>© 2026 Insta Download Dr</p>
+</footer>
+
+</body>
+</html>
