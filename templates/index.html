@@ -9,6 +9,23 @@
 
 <meta name="description" content="Download publicly available Instagram Reels, Photos, Videos and Carousel Posts.">
 
+.clear-btn {
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 18px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.clear-btn:hover {
+    background: #dc2626;
+    color: white;
+}
+
+.input-row input {
+    min-width: 0;
+}
 <style>
 
 * {
@@ -452,6 +469,13 @@ async function getMedia() {
 }
 
 </script>
+    function clearLink() {
+    document.getElementById("url").value = "";
+    document.getElementById("status").textContent = "";
+    document.getElementById("results").replaceChildren();
+    document.getElementById("downloadAll").replaceChildren();
+    document.getElementById("url").focus();
+}
 
 </body>
 </html>
