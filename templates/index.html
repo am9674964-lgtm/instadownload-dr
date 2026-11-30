@@ -243,8 +243,12 @@ footer {
      <button class="paste"
     onclick="pasteLink()">Paste</button>
 
-<button class="clear-btn"
-    onclick="clearLink()">✕</button>   
+  
+<button type="button" class="clear-btn"
+    onclick="document.getElementById('url').value = ''; document.getElementById('url').focus();">
+    ✕
+</button>
+
 
     </div>
 
