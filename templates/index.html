@@ -1,87 +1,454 @@
+
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101014">
-<title>Insta Download Dr</title>
+
+<title>Insta Download Dr - Instagram Downloader</title>
+
+<meta name="description" content="Download publicly available Instagram Reels, Photos, Videos and Carousel Posts.">
+
 <style>
-:root{--bg:#0d0d12;--panel:#17171f;--muted:#a6a6b3;--pink:#ff3d75;--purple:#8b5cf6}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0%,#38203b 0,transparent 34%),radial-gradient(circle at 90% 15%,#25245a 0,transparent 30%),var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column}
-header{width:min(1050px,92%);margin:0 auto;padding:22px 0;display:flex;align-items:center;justify-content:space-between}
-.brand{font-weight:850;font-size:20px;letter-spacing:-.5px}.brand span{background:linear-gradient(90deg,#ff4d8d,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pill{font-size:12px;color:#d8caff;border:1px solid #57447c;border-radius:99px;padding:7px 11px}
-main{width:min(760px,92%);margin:42px auto 55px;text-align:center;flex:1}
-.logo{width:76px;height:76px;border-radius:24px;margin:0 auto 20px;background:linear-gradient(135deg,#ffb347,#ff3d75 48%,#8b5cf6);display:grid;place-items:center;box-shadow:0 12px 45px #ff3d7538}
-.logo svg{width:42px;height:42px}
-h1{font-size:clamp(34px,7vw,58px);line-height:1.04;margin:0 0 14px;letter-spacing:-2px}h1 em{font-style:normal;background:linear-gradient(90deg,#ff6b9d,#b59aff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--muted);font-size:16px;line-height:1.6;margin:0 auto 30px;max-width:560px}
-.downloader{background:#17171fdd;border:1px solid #ffffff17;border-radius:24px;padding:22px;text-align:left;box-shadow:0 25px 80px #0006;backdrop-filter:blur(12px)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
-.tab{border:1px solid #ffffff18;background:#20202a;color:#c5c5d0;padding:12px 8px;border-radius:13px;font-weight:650;cursor:pointer}
-.tab.active{background:linear-gradient(100deg,#ff3d75,#8b5cf6);border-color:transparent;color:white}
-label{display:block;font-size:13px;color:#d8d8e1;margin:0 0 9px}
-.inputrow{display:flex;gap:9px;background:#101017;border:1px solid #ffffff20;border-radius:14px;padding:7px}
-input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#fff;padding:10px;font-size:14px}
-input::placeholder{color:#777785}
-.paste{border:0;border-radius:10px;background:#2a2935;color:#eee;padding:0 14px;font-weight:650;cursor:pointer}
-.download{width:100%;margin-top:13px;padding:15px;border:0;border-radius:13px;background:linear-gradient(100deg,#ff3d75,#8b5cf6);color:white;font-size:16px;font-weight:800;cursor:pointer}
-.download:hover{filter:brightness(1.08)}.download:disabled{opacity:.6;cursor:wait}
-#status{display:none;margin-top:14px;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}
-#status.show{display:block}#status.info{background:#242039;color:#e4d9ff}#status.error{background:#3a2029;color:#ffc2d2}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px;text-align:left}
-.feature{background:#17171f9c;border:1px solid #ffffff12;border-radius:16px;padding:16px}
-.feature b{display:block;font-size:14px;margin:8px 0 4px}.feature small{color:var(--muted);line-height:1.45}
-.ico{font-size:22px}
-.note{font-size:12px;color:#858592;line-height:1.6;margin:24px auto 0;max-width:650px}
-footer{text-align:center;padding:20px;color:#777785;font-size:12px;border-top:1px solid #ffffff10}
-@media(max-width:560px){main{margin-top:24px}.downloader{padding:15px}.features{grid-template-columns:1fr}.feature{display:flex;gap:12px;align-items:center}.feature b{margin:0 0 3px}.inputrow{flex-wrap:wrap}.inputrow input{flex-basis:65%}.paste{padding:10px}.pill{font-size:10px}}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f6f7fb;
+    color: #202124;
+}
+
+header {
+    background: linear-gradient(120deg, #833ab4, #fd1d1d, #fcb045);
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+header p {
+    margin-bottom: 0;
+}
+
+.container {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px #00000010;
+}
+
+h2 {
+    text-align: center;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.tab {
+    background: #eeeeee;
+    color: #333;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    flex: 1;
+}
+
+.tab.active {
+    background: #833ab4;
+    color: white;
+}
+
+.input-row {
+    display: flex;
+    gap: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+button, .download-btn {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.paste {
+    background: #eeeeee;
+}
+
+.main-btn {
+    width: 100%;
+    margin-top: 15px;
+    background: linear-gradient(120deg, #833ab4, #e1306c);
+    color: white;
+}
+
+#status {
+    text-align: center;
+    margin-top: 20px;
+    overflow-wrap: anywhere;
+}
+
+#results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.media-card {
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    min-width: 0;
+}
+
+.media-card img {
+    width: 100%;
+    height: 250px;
+    object-fit: contain;
+    background: #f4f4f4;
+    border-radius: 8px;
+}
+
+.download-btn {
+    display: block;
+    background: #16a34a;
+    color: white;
+    text-decoration: none;
+    text-align: center;
+    margin-top: 10px;
+}
+
+#downloadAll {
+    margin-top: 20px;
+}
+
+.info {
+    background: white;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 15px;
+    line-height: 1.8;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #666;
+    font-size: 13px;
+}
+
+@media(max-width: 500px) {
+    .card {
+        padding: 15px;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+
+    .container {
+        margin-top: 10px;
+    }
+
+    .tab {
+        font-size: 13px;
+    }
+}
+
 </style>
 </head>
+
 <body>
-<header><div class="brand">✨ <span>Insta Download Dr</span></div><div class="pill">Instagram Downloader</div></header>
-<main>
-  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.8" r="1" fill="white" stroke="none"/></svg></div>
-  <h1>Download Instagram<br><em>Reels, Posts & Stories</em></h1>
-  <p class="sub">Instagram link paste karo aur apne allowed content ko save karne ke liye aage badho.</p>
-  <section class="downloader">
-    <div class="tabs" role="tablist" aria-label="Content type">
-      <button class="tab active" data-type="Reel" type="button">▶ Reels</button>
-      <button class="tab" data-type="Post" type="button">▧ Posts</button>
-      <button class="tab" data-type="Story" type="button">◉ Stories</button>
+
+<header>
+    <h1>Insta Download Dr</h1>
+    <p>Instagram Photo, Video & Reels Downloader</p>
+</header>
+
+<main class="container">
+
+<div class="card">
+
+    <h2>Instagram Downloader</h2>
+
+    <div class="tabs">
+        <button class="tab active"
+            onclick="selectType('Reel', this)">Reels</button>
+
+        <button class="tab"
+            onclick="selectType('Post', this)">Posts</button>
+
+        <button class="tab"
+            onclick="selectType('Story', this)">Stories</button>
     </div>
-    <label for="url">Instagram link paste karein</label>
-    <div class="inputrow"><input id="url" type="url" placeholder="https://www.instagram.com/reel/..." autocomplete="url"><button class="paste" id="paste" type="button">Paste</button></div>
-    <button class="download" id="go" type="button">Get Download Link ↓</button>
-    <div id="status" role="status" aria-live="polite"></div>
-  </section>
-  <div class="features">
-    <div class="feature"><div class="ico">⚡</div><div><b>Simple & Fast</b><small>Clean interface, easy to use on mobile.</small></div></div>
-    <div class="feature"><div class="ico">📱</div><div><b>Mobile Friendly</b><small>Phone, tablet aur desktop par responsive.</small></div></div>
-    <div class="feature"><div class="ico">🔒</div><div><b>Privacy First</b><small>Instagram password kabhi enter na karein.</small></div></div>
-  </div>
-  <p class="note">Note: Sirf publicly accessible media aur wahi content save karein jise download karne ka aapko adhikar ya permission ho. Private accounts, login walls ya access controls ko bypass nahi kiya jayega. Sirf wahi content save karein jise download karne ka aapko adhikar ya permission ho.</p>
+
+    <div class="input-row">
+
+        <input id="url"
+            type="url"
+            placeholder="Paste Instagram link here">
+
+        <button class="paste"
+            onclick="pasteLink()">Paste</button>
+
+    </div>
+
+    <button id="downloadButton"
+        class="main-btn"
+        onclick="getMedia()">
+        Get Download Link
+    </button>
+
+    <div id="status" role="status"></div>
+
+    <div id="results"></div>
+
+    <div id="downloadAll"></div>
+
+</div>
+
+<div class="info">
+
+    <h2>How to Download?</h2>
+
+    <p>1. Open Instagram and copy the media link.</p>
+    <p>2. Paste the link into Insta Download Dr.</p>
+    <p>3. Click Get Download Link.</p>
+    <p>4. Download individual photos or all available photos together.</p>
+
+</div>
+
+<div class="info">
+
+    <h2>Features</h2>
+
+    <p>✓ Instagram Reels Downloader</p>
+    <p>✓ Instagram Video Downloader</p>
+    <p>✓ Photo Preview</p>
+    <p>✓ Carousel Photo Download</p>
+    <p>✓ Download All Photos as ZIP</p>
+    <p>✓ No Instagram Password Required</p>
+
+    <small>
+        Media availability depends on Instagram's
+        public access restrictions.
+    </small>
+
+</div>
+
 </main>
-<footer>© 2026 Insta Download Dr · Not affiliated with Instagram/Meta</footer>
+
+<footer>
+    <p>© 2026 Insta Download Dr</p>
+    <p>Not affiliated with Instagram or Meta.</p>
+    <p>Only download content you own or have permission to download.</p>
+</footer>
+
 <script>
-let type='Reel';
-const tabs=[...document.querySelectorAll('.tab')], url=document.getElementById('url'), status=document.getElementById('status'), go=document.getElementById('go');
-tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));t.classList.add('active');type=t.dataset.type;status.className='';status.textContent='';}));
-document.getElementById('paste').addEventListener('click',async()=>{try{url.value=await navigator.clipboard.readText();}catch(e){url.focus();url.placeholder='Link yahan paste karein (long press → Paste)';}});
-go.addEventListener('click',async()=>{
- const v=url.value.trim();
- if(!v){show('Pehle Instagram link paste karein.','error');return;}
- go.disabled=true; go.textContent='Processing...';
- show('Public link check ho raha hai. Thoda wait karein...','info');
- try {
-   const response=await fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:v,type})});
-   const data=await response.json();
-   if(!response.ok) throw new Error(data.error || 'Download nahi ho paya.');
-   show('Aapki file ready hai. Download shuru ho raha hai...','info');
-   const a=document.createElement('a');a.href=data.download_url;a.download=data.filename||'instagram-media';document.body.appendChild(a);a.click();a.remove();
- } catch(e) { show(e.message,'error'); }
- finally {go.disabled=false;go.textContent='Get Download Link ↓';}
-});
-function show(msg,kind){status.textContent=msg;status.className='show '+kind;}
+
+let selectedType = "Reel";
+
+function selectType(type, button) {
+
+    selectedType = type;
+
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    button.classList.add("active");
+}
+
+async function pasteLink() {
+
+    try {
+
+        document.getElementById("url").value =
+            await navigator.clipboard.readText();
+
+    } catch {
+
+        alert("Please paste the link manually.");
+
+    }
+}
+
+function createDownloadLink(url, label) {
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.className = "download-btn";
+    link.textContent = label;
+
+    return link;
+}
+
+async function getMedia() {
+
+    const url = document.getElementById("url").value.trim();
+
+    const status = document.getElementById("status");
+    const results = document.getElementById("results");
+    const downloadAll = document.getElementById("downloadAll");
+    const button = document.getElementById("downloadButton");
+
+    results.replaceChildren();
+    downloadAll.replaceChildren();
+
+    if (!url) {
+
+        status.textContent = "Please enter an Instagram link.";
+        status.style.color = "red";
+        return;
+
+    }
+
+    button.disabled = true;
+    button.textContent = "Processing...";
+
+    status.style.color = "#833ab4";
+    status.textContent = "Fetching media. Please wait...";
+
+    try {
+
+        const response = await fetch("/api/download", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                url: url,
+                type: selectedType
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+
+            throw new Error(
+                data.error || "Download failed."
+            );
+
+        }
+
+        status.style.color = "green";
+
+        status.textContent =
+            (data.count || 1) + " media file(s) ready!";
+
+        if (Array.isArray(data.items)) {
+
+            data.items.forEach((item, index) => {
+
+                const card = document.createElement("div");
+                card.className = "media-card";
+
+                if (item.type === "photo") {
+
+                    const img = document.createElement("img");
+
+                    img.src = item.preview_url;
+                    img.alt = "Instagram Photo " + (index + 1);
+                    img.loading = "lazy";
+
+                    card.appendChild(img);
+
+                }
+
+                const title = document.createElement("p");
+
+                title.textContent =
+                    item.type === "photo"
+                    ? "Photo " + (index + 1)
+                    : "Video " + (index + 1);
+
+                card.appendChild(title);
+
+                card.appendChild(
+                    createDownloadLink(
+                        item.download_url,
+                        "Download"
+                    )
+                );
+
+                results.appendChild(card);
+
+            });
+
+        }
+
+        if (data.download_url &&
+            (data.count > 1 || !data.items || !data.items.length)) {
+
+            downloadAll.appendChild(
+
+                createDownloadLink(
+                    data.download_url,
+                    data.count > 1
+                    ? "Download All Photos (ZIP)"
+                    : "Download Media"
+                )
+
+            );
+
+        }
+
+    } catch (error) {
+
+        status.style.color = "red";
+        status.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Get Download Link";
+
+    }
+
+}
+
 </script>
-</body></html>
+
+</body>
+</html>
