@@ -1,1663 +1,2072 @@
 
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
-<meta name="google-site-verification"
-content="Gy97OGg8PQnPWlmLk8_cXnsOF1IKGbMF6Z4l4HUd47c">
+{% extends "base.html" %}
 
 {% set descriptions = {
-
-    "about": "Learn about Insta Download Dr, an independent website providing authorized Instagram media downloads and free image tools.",
-
-    "privacy": "Learn how Insta Download Dr processes Instagram links, temporary media files, server information and privacy choices.",
-
-    "contact": "Contact Insta Download Dr for technical support, feature suggestions, copyright concerns and business inquiries.",
-
-    "terms": "Read the terms and conditions for using Insta Download Dr and its online media and image tools.",
-
-    "dmca": "Read the Insta Download Dr copyright policy and learn how to submit an intellectual property complaint."
-
+    "about": "Learn about Insta Download Dr, our Instagram media tools, image processing features and commitment to responsible use.",
+    "privacy": "Learn how Insta Download Dr processes media, handles temporary files, uses Google Analytics and manages your privacy preferences.",
+    "contact": "Contact Insta Download Dr for technical support, feedback, privacy inquiries and copyright concerns.",
+    "terms": "Read the terms and conditions for using Insta Download Dr and its online media and image processing tools.",
+    "dmca": "Learn about the Insta Download Dr copyright policy and how to report copyright infringement."
 } %}
 
-<title>{{ title }} | Insta Download Dr</title>
+{% block title %}{{ title }} | Insta Download Dr{% endblock %}
 
-<meta name="description"
-content="{{ descriptions.get(page, title ~ ' - Insta Download Dr') }}">
+{% block description %}{{ descriptions.get(page, "Information about Insta Download Dr.") }}{% endblock %}
 
-<meta name="robots" content="index, follow">
+{% block canonical %}https://instadownload-dr.onrender.com/{{ page }}{% endblock %}
 
-<link rel="canonical"
-href="https://instadownload-dr.onrender.com/{{ page }}">
 
-<meta property="og:title"
-content="{{ title }} | Insta Download Dr">
+{% block structured_data %}
 
-<meta property="og:description"
-content="{{ descriptions.get(page, title) }}">
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": {{ title | tojson }},
+    "description": {{ descriptions.get(page, "Information about Insta Download Dr.") | tojson }},
+    "url": {{ ("https://instadownload-dr.onrender.com/" ~ page) | tojson }},
+    "inLanguage": "en",
+    "isPartOf": {
+        "@type": "WebSite",
+        "name": "Insta Download Dr",
+        "url": "https://instadownload-dr.onrender.com/"
+    }
+}
+</script>
 
-<meta property="og:type" content="website">
+{% endblock %}
 
-<meta property="og:site_name"
-content="Insta Download Dr">
 
-<meta property="og:url"
-content="https://instadownload-dr.onrender.com/{{ page }}">
-
-<meta name="theme-color" content="#833ab4">
+{% block extra_head %}
 
 <style>
 
-:root {
-
-    --primary: #833ab4;
-    --secondary: #e1306c;
-    --background: #f8f6fc;
-    --surface: #ffffff;
-    --text: #20202c;
-    --muted: #666579;
-    --border: #e8e4ee;
-    --dark: #171722;
-
-}
-
-* {
-    box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-
-    font-family: Arial, Helvetica, sans-serif;
-
-    background: var(--background);
-    color: var(--text);
-
-    line-height: 1.8;
-
-}
-
-a {
-
-    color: var(--primary);
-    overflow-wrap: anywhere;
-
-}
-
-a:focus-visible {
-
-    outline: 3px solid #c084fc;
-    outline-offset: 4px;
-
-}
-
-/* HEADER */
-
-.site-header {
-
-    background: var(--dark);
-    color: white;
-
-}
-
-.navbar {
-
-    max-width: 1150px;
-    margin: auto;
-    padding: 18px 22px;
-
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-
-    gap: 20px;
-
-}
-
-.brand {
-
-    color: white;
-    text-decoration: none;
-    font-size: 22px;
-    font-weight: 800;
-
-}
-
-.brand-icon {
-
-    color: #f472b6;
-    margin-right: 5px;
-
-}
-
-.nav-links {
-
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-
-}
-
-.nav-links a {
-
-    color: #eeeeee;
-    font-size: 14px;
-    text-decoration: none;
-
-}
-
-.nav-links a:hover {
-
-    color: #f9a8d4;
-
-}
-
-/* HERO */
-
-.hero {
-
-    padding: 38px 20px;
-    text-align: center;
-
-    background: linear-gradient(
-        135deg,
-        #833ab4,
-        #e1306c
-    );
-
-    color: white;
-
-}
-
-.hero h1 {
-
-    margin: 0 0 8px;
-
-    font-size: clamp(28px, 5vw, 40px);
-
-    line-height: 1.3;
-
-}
-
-.hero p {
-
-    margin: 0;
-    font-size: 15px;
-
-}
-
-/* MAIN */
-
-.container {
-
-    width: calc(100% - 36px);
-    max-width: 900px;
-
-    margin: 30px auto;
-    padding: 30px;
-
-    background: var(--surface);
-
-    border: 1px solid var(--border);
-    border-radius: 18px;
-
-    box-shadow: 0 10px 40px #3010500a;
-
-    flex: 1;
-
-}
-
-/* BREADCRUMBS */
-
-.breadcrumb {
-
-    font-size: 13px;
-    color: var(--muted);
-
-    margin-bottom: 22px;
-
-}
-
-.breadcrumb a {
-
-    text-decoration: none;
-
-}
-
-.breadcrumb span {
-
-    margin: 0 5px;
-
-}
-
-/* CONTENT */
-
-h2 {
-
-    color: var(--primary);
-
-    font-size: 23px;
-
-    line-height: 1.4;
-
-    margin-top: 28px;
-    margin-bottom: 10px;
-
-}
-
-h3 {
-
-    font-size: 18px;
-
-    margin-top: 20px;
-    margin-bottom: 8px;
-
-}
-
-p {
-
-    margin: 12px 0;
-
-}
-
-ul {
-
-    padding-left: 24px;
-
-}
-
-li {
-
-    margin: 7px 0;
-
-}
-
-.notice {
-
-    padding: 16px;
-
-    background: #faf5ff;
-
-    border: 1px solid #e9d5ff;
-
-    border-radius: 12px;
-
-    margin: 20px 0;
-
-    font-size: 14px;
-
-}
-
-/* FEATURES */
-
-.feature-grid {
-
-    display: grid;
-
-    grid-template-columns: repeat(2, 1fr);
-
-    gap: 12px;
-
-    margin: 18px 0;
-
-}
-
-.feature {
-
-    background: #faf8fc;
-
-    border: 1px solid var(--border);
-
-    border-radius: 10px;
-
-    padding: 14px;
-
-    font-size: 14px;
-
-}
-
-/* CONTACT */
-
-.contact-box {
-
-    background: #faf8fc;
-
-    border: 1px solid var(--border);
-
-    border-radius: 14px;
-
-    padding: 22px;
-
-    margin: 20px 0;
-
-}
-
-.contact-box h2 {
-
-    margin-top: 0;
-
-}
-
-.email-btn {
-
-    display: inline-block;
-
-    background: linear-gradient(
-        135deg,
-        #833ab4,
-        #e1306c
-    );
-
-    color: white;
-
-    text-decoration: none;
-
-    padding: 12px 20px;
-
-    border-radius: 10px;
-
-    font-weight: bold;
-
-    margin-top: 10px;
-
-}
-
-.email-btn:hover {
-
-    filter: brightness(1.06);
-
-}
-
-/* BACK BUTTON */
-
-.back-home {
-
-    display: inline-block;
-
-    background: #f1e8fa;
-
-    color: var(--primary);
-
-    padding: 12px 20px;
-
-    border-radius: 10px;
-
-    text-decoration: none;
-
-    font-weight: bold;
-
-    margin-top: 25px;
-
-}
-
-.back-home:hover {
-
-    background: #e9d5ff;
-
-}
-
-/* FOOTER */
-
-footer {
-
-    background: var(--dark);
-
-    color: #dedee7;
-
-    padding: 35px 20px;
-
-    text-align: center;
-
-}
-
-.footer-brand {
-
-    font-size: 22px;
-
-    color: white;
-
-    font-weight: bold;
-
-}
-
-.footer-links {
-
-    display: flex;
-
-    justify-content: center;
-
-    flex-wrap: wrap;
-
-    gap: 16px;
-
-    margin: 20px 0;
-
-}
-
-.footer-links a {
-
-    color: white;
-
-    text-decoration: none;
-
-    font-size: 14px;
-
-}
-
-.footer-links a:hover {
-
-    color: #f9a8d4;
-
-}
-
-footer p {
-
-    font-size: 13px;
-
-}
-
-/* MOBILE */
-
-@media (max-width: 700px) {
-
-    .navbar {
-
-        justify-content: center;
-        text-align: center;
-
-    }
-
-    .nav-links {
-
-        justify-content: center;
-
-        gap: 12px;
-
-    }
-
-    .hero {
-
-        padding: 28px 15px;
-
-    }
-
-    .container {
-
-        width: calc(100% - 24px);
-
-        margin: 18px auto;
-
+    .legal-wrapper {
+        max-width: 950px;
+        margin: 0 auto;
         padding: 20px;
-
     }
 
-    .feature-grid {
-
-        grid-template-columns: 1fr;
-
+    .legal-hero {
+        padding: 45px 20px;
+        margin: 15px 0 25px;
+        text-align: center;
+        color: #ffffff;
+        border-radius: 20px;
+        background: linear-gradient(
+            135deg,
+            #833ab4,
+            #c13584,
+            #e1306c
+        );
     }
 
-    h2 {
-
-        font-size: 21px;
-
+    .legal-hero h1 {
+        color: #ffffff;
+        margin: 0 0 12px;
+        font-size: clamp(28px, 5vw, 42px);
     }
 
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    html {
-
-        scroll-behavior: auto;
-
+    .legal-hero p {
+        color: #ffffff;
+        max-width: 650px;
+        margin: 0 auto;
+        line-height: 1.8;
     }
 
-}
+    .legal-card {
+        background: #ffffff;
+        border: 1px solid #ece7f2;
+        border-radius: 18px;
+        padding: 32px;
+        margin-bottom: 25px;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.04);
+        overflow-wrap: anywhere;
+    }
+
+    .legal-card h2 {
+        font-size: 23px;
+        color: #262333;
+        margin: 30px 0 14px;
+    }
+
+    .legal-card h2:first-child {
+        margin-top: 0;
+    }
+
+    .legal-card h3 {
+        color: #343041;
+        font-size: 18px;
+        margin: 20px 0 10px;
+    }
+
+    .legal-card p,
+    .legal-card li {
+        color: #514d5c;
+        line-height: 1.9;
+        font-size: 15px;
+    }
+
+    .legal-card p {
+        margin-bottom: 16px;
+    }
+
+    .legal-card ul,
+    .legal-card ol {
+        padding-left: 24px;
+        margin-bottom: 20px;
+    }
+
+    .legal-card a {
+        color: #833ab4;
+        text-decoration: underline;
+    }
+
+    .legal-notice {
+        padding: 18px;
+        background: #f7f0fc;
+        border-left: 4px solid #833ab4;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
+
+    .legal-notice p:last-child {
+        margin-bottom: 0;
+    }
+
+    .legal-toc {
+        padding: 20px;
+        background: #faf8fd;
+        border: 1px solid #eae3f2;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .legal-toc ul {
+        margin-bottom: 0;
+    }
+
+    .legal-card [id] {
+        scroll-margin-top: 100px;
+    }
+
+    .legal-feature-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        margin: 25px 0;
+    }
+
+    .legal-feature {
+        background: #faf8fd;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #ece7f2;
+    }
+
+    .legal-feature h3 {
+        margin-top: 0;
+    }
+
+    .legal-feature p {
+        margin-bottom: 0;
+    }
+
+    .contact-box {
+        padding: 25px;
+        text-align: center;
+        border: 1px solid #ece7f2;
+        background: #faf8fd;
+        border-radius: 15px;
+        margin: 25px 0;
+    }
+
+    .contact-email {
+        font-size: 17px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .legal-button {
+        display: inline-block;
+        padding: 13px 24px;
+        border: none;
+        border-radius: 10px;
+        background: #833ab4;
+        color: #ffffff !important;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none !important;
+        cursor: pointer;
+    }
+
+    .legal-button:hover {
+        background: #6d299b;
+    }
+
+    .legal-button:focus-visible {
+        outline: 3px solid #c13584;
+        outline-offset: 4px;
+    }
+
+    .legal-navigation {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 20px 0;
+    }
+
+    .legal-navigation a {
+        color: #833ab4;
+        background: #ffffff;
+        border: 1px solid #eae3f2;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    .legal-navigation a:hover {
+        background: #f7f0fc;
+    }
+
+    @media (max-width: 600px) {
+
+        .legal-wrapper {
+            padding: 12px;
+        }
+
+        .legal-card {
+            padding: 20px;
+        }
+
+        .legal-hero {
+            padding: 30px 15px;
+        }
+
+        .legal-feature-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .legal-card h2 {
+            font-size: 21px;
+        }
+
+        .legal-card p,
+        .legal-card li {
+            font-size: 14px;
+        }
+
+    }
 
 </style>
 
-</head>
+{% endblock %}
 
-<body>
 
-<!-- HEADER -->
+{% block content %}
 
-<header class="site-header">
+<div class="legal-wrapper">
 
-    <nav class="navbar"
-         aria-label="Main navigation">
+    <!-- BREADCRUMBS -->
 
-        <a class="brand" href="/">
+    <nav class="breadcrumbs"
+         aria-label="Breadcrumb">
 
-            <span class="brand-icon">◎</span>
+        <a href="/">Home</a>
 
-            Insta Download Dr
+        <span aria-hidden="true"> / </span>
+
+        <span aria-current="page">{{ title }}</span>
+
+    </nav>
+
+
+    <!-- PAGE HEADER -->
+
+    <header class="legal-hero">
+
+        <h1>{{ title }}</h1>
+
+        <p>
+
+            {{ descriptions.get(page, "Information about Insta Download Dr.") }}
+
+        </p>
+
+    </header>
+
+
+    <article class="legal-card">
+
+
+        <!-- ================================= -->
+        <!-- ABOUT US -->
+        <!-- ================================= -->
+
+        {% if page == "about" %}
+
+        <h2>Welcome to Insta Download Dr</h2>
+
+        <p>
+
+            Insta Download Dr is an independent online
+            platform providing tools for authorized
+            Instagram media downloads and browser-based
+            image processing.
+
+        </p>
+
+        <p>
+
+            Our goal is to make everyday digital tasks
+            simpler through accessible, easy-to-use
+            online tools.
+
+        </p>
+
+
+        <h2>Our Mission</h2>
+
+        <p>
+
+            We aim to provide useful online tools
+            without requiring users to create an account,
+            install additional software or share their
+            Instagram account password.
+
+        </p>
+
+        <p>
+
+            We focus on usability, accessibility,
+            responsible media processing and continuous
+            improvement.
+
+        </p>
+
+
+        <h2>Our Instagram Tools</h2>
+
+        <div class="legal-feature-grid">
+
+            <div class="legal-feature">
+
+                <h3>
+                    <a href="/instagram-reels-downloader">
+                        Reels Downloader
+                    </a>
+                </h3>
+
+                <p>
+                    Process supported Instagram Reel links.
+                </p>
+
+            </div>
+
+            <div class="legal-feature">
+
+                <h3>
+                    <a href="/instagram-photo-downloader">
+                        Photo Downloader
+                    </a>
+                </h3>
+
+                <p>
+                    Save available Instagram photos.
+                </p>
+
+            </div>
+
+            <div class="legal-feature">
+
+                <h3>
+                    <a href="/instagram-video-downloader">
+                        Video Downloader
+                    </a>
+                </h3>
+
+                <p>
+                    Download accessible video media.
+                </p>
+
+            </div>
+
+            <div class="legal-feature">
+
+                <h3>
+                    <a href="/instagram-story-downloader">
+                        Story Downloader
+                    </a>
+                </h3>
+
+                <p>
+                    Process supported Story media when available.
+                </p>
+
+            </div>
+
+            <div class="legal-feature">
+
+                <h3>
+                    <a href="/instagram-highlights-downloader">
+                        Highlights Downloader
+                    </a>
+                </h3>
+
+                <p>
+                    Process accessible Highlight media.
+                </p>
+
+            </div>
+
+            <div class="legal-feature">
+
+                <h3>
+                    <a href="/instagram-audio-downloader">
+                        Audio Downloader
+                    </a>
+                </h3>
+
+                <p>
+                    Extract available audio in MP3 or M4A.
+                </p>
+
+            </div>
+
+            <div class="legal-feature">
+
+                <h3>
+                    <a href="/instagram-carousel-downloader">
+                        Carousel Downloader
+                    </a>
+                </h3>
+
+                <p>
+                    Process supported multiple-media posts.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <h2>Our Image Tools</h2>
+
+        <div class="legal-feature-grid">
+
+            <div class="legal-feature">
+
+                <h3>
+                    <a href="/image-compressor">
+                        Image Compressor
+                    </a>
+                </h3>
+
+                <p>
+
+                    Reduce image file size using adjustable
+                    quality and target-size options.
+
+                </p>
+
+            </div>
+
+            <div class="legal-feature">
+
+                <h3>
+                    <a href="/image-resizer">
+                        Image Resizer
+                    </a>
+                </h3>
+
+                <p>
+
+                    Resize images using custom dimensions,
+                    percentage controls and presets.
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <h2>Privacy and Responsible Use</h2>
+
+        <p>
+
+            We do not request Instagram account credentials.
+            Our image compression and resizing tools are
+            designed to process selected images locally
+            in supported web browsers.
+
+        </p>
+
+        <p>
+
+            Instagram media processing requires temporary
+            server-side handling. Optional Google Analytics
+            is controlled through our Cookie Preferences
+            system.
+
+        </p>
+
+        <div class="legal-notice">
+
+            <p>
+
+                Users should download only content they own
+                or have permission or another lawful right
+                to download.
+
+            </p>
+
+        </div>
+
+
+        <h2>Independent Platform</h2>
+
+        <p>
+
+            Insta Download Dr is not affiliated with,
+            endorsed by or sponsored by Instagram or Meta.
+
+            All third-party trademarks belong to their
+            respective owners.
+
+        </p>
+
+
+        <h2>Get in Touch</h2>
+
+        <p>
+
+            We welcome suggestions, feedback and reports
+            about technical problems.
+
+        </p>
+
+        <a href="/contact"
+           class="legal-button">
+
+            Contact Us
 
         </a>
 
-        <div class="nav-links">
 
-            <a href="/">Downloader</a>
+        <!-- ================================= -->
+        <!-- PRIVACY POLICY -->
+        <!-- ================================= -->
 
-            <a href="/image-compressor">
-                Compressor
+        {% elif page == "privacy" %}
+
+        <h2>Introduction</h2>
+
+        <p>
+
+            This Privacy Policy explains how Insta Download Dr
+            handles information when you visit our website
+            or use our online tools.
+
+        </p>
+
+        <p>
+
+            We aim to limit unnecessary information collection
+            and provide meaningful choices regarding optional
+            analytics technologies.
+
+        </p>
+
+
+        <div class="legal-toc">
+
+            <h3>Contents</h3>
+
+            <ul>
+
+                <li><a href="#information">Information We Collect</a></li>
+
+                <li><a href="#processing">Media Processing</a></li>
+
+                <li><a href="#images">Image Processing</a></li>
+
+                <li><a href="#usage">How Information Is Used</a></li>
+
+                <li><a href="#cookies">Cookies and Local Storage</a></li>
+
+                <li><a href="#analytics">Google Analytics</a></li>
+
+                <li><a href="#advertising">Advertising</a></li>
+
+                <li><a href="#third-party">Third-Party Services</a></li>
+
+                <li><a href="#sharing">Information Sharing</a></li>
+
+                <li><a href="#retention">Data Retention</a></li>
+
+                <li><a href="#security">Data Security</a></li>
+
+                <li><a href="#rights">Your Privacy Choices</a></li>
+
+                <li><a href="#children">Children's Privacy</a></li>
+
+                <li><a href="#external">External Links</a></li>
+
+                <li><a href="#changes">Policy Changes</a></li>
+
+                <li><a href="#privacy-contact">Contact Us</a></li>
+
+            </ul>
+
+        </div>
+
+
+        <h2 id="information">1. Information We Collect</h2>
+
+        <p>
+
+            You do not need to create an account to use
+            our current online tools.
+
+        </p>
+
+        <p>
+
+            Depending on how you use our website,
+            information processed may include:
+
+        </p>
+
+        <ul>
+
+            <li>Instagram media URLs submitted for processing.</li>
+
+            <li>Selected download formats and processing preferences.</li>
+
+            <li>IP addresses used for service operation and abuse prevention.</li>
+
+            <li>Technical request information and error logs.</li>
+
+            <li>Browser and device information where available.</li>
+
+            <li>Cookie and analytics preferences.</li>
+
+            <li>Email addresses and messages voluntarily sent to us.</li>
+
+        </ul>
+
+        <p>
+
+            We do not request your Instagram password
+            or account login credentials.
+
+        </p>
+
+
+        <h2 id="processing">2. Instagram Media Processing</h2>
+
+        <p>
+
+            When you submit an Instagram media URL,
+            our server attempts to retrieve and process
+            supported and accessible media.
+
+        </p>
+
+        <p>
+
+            Media files may be temporarily stored to
+            provide previews, individual downloads,
+            audio conversion and ZIP archives.
+
+        </p>
+
+        <p>
+
+            Download links are designed to expire after
+            approximately ten minutes. Scheduled cleanup
+            removes expired temporary files.
+
+        </p>
+
+        <p>
+
+            Actual deletion timing may vary because of
+            processing activity, cleanup schedules or
+            hosting conditions.
+
+        </p>
+
+
+        <h2 id="images">3. Image Processing</h2>
+
+        <p>
+
+            Our Image Compressor and Image Resizer
+            are designed to process selected images
+            locally using browser technologies.
+
+        </p>
+
+        <p>
+
+            Selected images and generated image files
+            are not intentionally uploaded to our
+            server by these tools.
+
+        </p>
+
+        <p>
+
+            Image processing may use temporary browser
+            memory and local object URLs to display
+            previews and generate downloads.
+
+        </p>
+
+
+        <h2 id="usage">4. How Information Is Used</h2>
+
+        <p>
+
+            Information may be processed for the
+            following purposes:
+
+        </p>
+
+        <ul>
+
+            <li>Providing requested website functionality.</li>
+
+            <li>Processing media and generating download files.</li>
+
+            <li>Maintaining service security and availability.</li>
+
+            <li>Applying request and resource limits.</li>
+
+            <li>Investigating technical problems.</li>
+
+            <li>Responding to support and copyright inquiries.</li>
+
+            <li>Understanding website usage when analytics consent is granted.</li>
+
+        </ul>
+
+
+        <h2 id="cookies">5. Cookies and Local Storage</h2>
+
+        <p>
+
+            Our website uses browser storage to remember
+            your privacy preferences.
+
+        </p>
+
+        <p>
+
+            Optional analytics cookies are controlled
+            through our Cookie Consent System.
+
+        </p>
+
+        <ul>
+
+            <li>
+
+                <strong>Essential technologies:</strong>
+                Support website functionality and remember
+                your privacy preferences.
+
+            </li>
+
+            <li>
+
+                <strong>Analytics cookies:</strong>
+                Help measure website usage when you
+                grant permission.
+
+            </li>
+
+            <li>
+
+                <strong>Advertising cookies:</strong>
+                Are not enabled by our current
+                consent system.
+
+            </li>
+
+        </ul>
+
+        <p>
+
+            Your consent preferences are designed to be
+            remembered for up to 180 days, unless you
+            change them or clear your browser storage.
+
+        </p>
+
+
+        <h2 id="analytics">6. Google Analytics</h2>
+
+        <p>
+
+            Insta Download Dr uses Google Analytics 4
+            to understand website traffic and improve
+            our online tools, subject to user consent.
+
+        </p>
+
+        <p>
+
+            Our consent system is designed to prevent
+            the Google Analytics tag from loading before
+            you grant analytics permission.
+
+        </p>
+
+        <p>
+
+            When enabled, Google Analytics may process
+            information such as:
+
+        </p>
+
+        <ul>
+
+            <li>Website page visits.</li>
+
+            <li>Browser and device characteristics.</li>
+
+            <li>Approximate geographic information.</li>
+
+            <li>Session and engagement information.</li>
+
+            <li>Cookie-based or device-related identifiers.</li>
+
+            <li>General tool usage events, where implemented.</li>
+
+        </ul>
+
+        <p>
+
+            Our analytics implementation is designed not
+            to intentionally include submitted Instagram
+            media URLs, uploaded image contents, personal
+            messages or downloaded filenames in custom
+            analytics events.
+
+        </p>
+
+        <p>
+
+            Google processes analytics information according
+            to its applicable policies and service terms.
+
+        </p>
+
+        <p>
+
+            Learn more:
+
+            <a href="https://policies.google.com/privacy"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                Google Privacy Policy
+
             </a>
 
-            <a href="/image-resizer">
-                Resizer
+        </p>
+
+        <p>
+
+            You can reject analytics or withdraw previously
+            granted consent through Cookie Preferences.
+
+            Withdrawal applies to future tracking and does
+            not automatically delete information already
+            collected.
+
+        </p>
+
+        <button type="button"
+                id="legalCookiePreferences"
+                class="legal-button">
+
+            Manage Cookie Preferences
+
+        </button>
+
+        <p id="legalCookieStatus"
+           role="status"
+           aria-live="polite"></p>
+
+
+        <h2 id="advertising">7. Advertising</h2>
+
+        <p>
+
+            Advertising cookies are not enabled by our
+            current Cookie Consent System.
+
+        </p>
+
+        <p>
+
+            If advertising services are introduced in
+            the future, this policy and the applicable
+            consent controls will be reviewed and updated.
+
+        </p>
+
+
+        <h2 id="third-party">8. Third-Party Services</h2>
+
+        <p>
+
+            Our website relies on third-party technologies
+            and infrastructure to provide its services.
+
+        </p>
+
+        <h3>Render Hosting</h3>
+
+        <p>
+
+            Our website is hosted using Render.
+
+            Hosting infrastructure may process technical
+            information necessary for website operation,
+            security and maintenance.
+
+        </p>
+
+        <p>
+
+            <a href="https://render.com/privacy"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                Render Privacy Policy
+
             </a>
 
-            <a href="/contact">
-                Contact
+        </p>
+
+
+        <h3>Instagram and Meta</h3>
+
+        <p>
+
+            Instagram media processing may involve
+            requests to Instagram or associated media
+            delivery services.
+
+        </p>
+
+        <p>
+
+            These services operate independently under
+            their own privacy policies and terms.
+
+        </p>
+
+        <p>
+
+            <a href="https://www.facebook.com/privacy/policy/"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                Meta Privacy Policy
+
+            </a>
+
+        </p>
+
+
+        <h2 id="sharing">9. Information Sharing</h2>
+
+        <p>
+
+            We may share or make information available
+            to service providers when necessary to
+            operate our website, respond to lawful
+            requests or protect our services and users.
+
+        </p>
+
+        <p>
+
+            Optional analytics information is processed
+            by Google when analytics consent is enabled.
+
+        </p>
+
+        <p>
+
+            We do not operate a business that sells
+            submitted Instagram URLs or uploaded images.
+
+        </p>
+
+
+        <h2 id="retention">10. Data Retention</h2>
+
+        <p>
+
+            Different types of information may be
+            retained for different periods.
+
+        </p>
+
+        <ul>
+
+            <li>
+
+                Temporary media files: scheduled for
+                cleanup following the download expiry period.
+
+            </li>
+
+            <li>
+
+                Cookie preferences: up to 180 days
+                under normal browser storage conditions.
+
+            </li>
+
+            <li>
+
+                Technical logs: subject to operational
+                requirements and hosting provider settings.
+
+            </li>
+
+            <li>
+
+                Analytics information: subject to the
+                configured Google Analytics retention settings.
+
+            </li>
+
+            <li>
+
+                Support correspondence: retained as
+                reasonably necessary to address inquiries
+                and applicable obligations.
+
+            </li>
+
+        </ul>
+
+
+        <h2 id="security">11. Data Security</h2>
+
+        <p>
+
+            We use technical measures intended to protect
+            website operations and limit unauthorized access,
+            including HTTPS, input validation, processing
+            limits and temporary file cleanup.
+
+        </p>
+
+        <p>
+
+            However, no internet service or electronic
+            storage system can guarantee absolute security.
+
+        </p>
+
+        <p>
+
+            Avoid submitting sensitive or confidential
+            information to public online tools.
+
+        </p>
+
+
+        <h2 id="rights">12. Your Privacy Choices</h2>
+
+        <p>
+
+            Depending on applicable law, you may have
+            rights concerning your personal information.
+
+        </p>
+
+        <p>
+
+            These may include rights to request access,
+            correction, deletion or restriction of
+            certain information.
+
+        </p>
+
+        <p>
+
+            You can also:
+
+        </p>
+
+        <ul>
+
+            <li>Reject optional analytics cookies.</li>
+
+            <li>Change your Cookie Preferences.</li>
+
+            <li>Clear website cookies and local storage.</li>
+
+            <li>Contact us regarding privacy concerns.</li>
+
+        </ul>
+
+
+        <h2 id="children">13. Children's Privacy</h2>
+
+        <p>
+
+            Our website is not specifically directed
+            toward children.
+
+            We do not knowingly seek personal information
+            from children in violation of applicable law.
+
+        </p>
+
+        <p>
+
+            If you believe a child has provided personal
+            information improperly, please contact us.
+
+        </p>
+
+
+        <h2 id="external">14. External Links</h2>
+
+        <p>
+
+            Our website may contain links to external
+            websites and services.
+
+            We do not control their privacy practices
+            or content.
+
+        </p>
+
+
+        <h2 id="changes">15. Changes to This Policy</h2>
+
+        <p>
+
+            We may update this Privacy Policy when
+            website functionality, service providers
+            or applicable requirements change.
+
+        </p>
+
+        <p>
+
+            Material changes to optional tracking
+            practices may require renewed consent
+            where applicable.
+
+        </p>
+
+
+        <h2 id="privacy-contact">16. Contact Us</h2>
+
+        <p>
+
+            For questions about privacy or personal
+            information, contact us at:
+
+        </p>
+
+        <p>
+
+            <a href="mailto:abhijeetmorya55@gmail.com">
+
+                abhijeetmorya55@gmail.com
+
+            </a>
+
+        </p>
+
+
+        <!-- ================================= -->
+        <!-- CONTACT US -->
+        <!-- ================================= -->
+
+        {% elif page == "contact" %}
+
+        <h2>We Would Like to Hear From You</h2>
+
+        <p>
+
+            Have a question, suggestion or technical
+            problem while using Insta Download Dr?
+
+            You can contact us directly by email.
+
+        </p>
+
+
+        <div class="contact-box">
+
+            <h3>Email Support</h3>
+
+            <p class="contact-email">
+
+                <a href="mailto:abhijeetmorya55@gmail.com">
+
+                    abhijeetmorya55@gmail.com
+
+                </a>
+
+            </p>
+
+            <a class="legal-button"
+               href="mailto:abhijeetmorya55@gmail.com?subject=Insta%20Download%20Dr%20Support">
+
+                Send Email
+
             </a>
 
         </div>
 
-    </nav>
 
-</header>
+        <h2>How Can We Help?</h2>
 
-<!-- PAGE HERO -->
+        <div class="legal-feature-grid">
 
-<section class="hero">
+            <div class="legal-feature">
 
-    <h1>{{ title }}</h1>
+                <h3>Technical Support</h3>
 
-    <p>Insta Download Dr</p>
+                <p>
 
-</section>
+                    Report download failures, broken
+                    buttons or website errors.
 
-<!-- MAIN CONTENT -->
+                </p>
 
-<main class="container">
+            </div>
 
-<nav class="breadcrumb"
-     aria-label="Breadcrumb">
+            <div class="legal-feature">
 
-    <a href="/">Home</a>
+                <h3>Suggestions</h3>
 
-    <span aria-hidden="true">›</span>
+                <p>
 
-    <span aria-current="page">
-        {{ title }}
-    </span>
+                    Share ideas for new features and
+                    improvements.
 
-</nav>
+                </p>
 
-<!-- ======================================
-ABOUT US
-======================================= -->
+            </div>
 
-{% if page == "about" %}
+            <div class="legal-feature">
 
-<p>
+                <h3>Privacy Questions</h3>
 
-Insta Download Dr is an independent online
-media utility website designed to help users
-retrieve available Instagram media that they
-own or have permission to download.
+                <p>
 
-</p>
+                    Ask about information processing
+                    or Cookie Preferences.
 
-<h2>Our Mission</h2>
+                </p>
 
-<p>
+            </div>
 
-Our mission is to make online media and image
-tools simple, accessible and easy to use across
-mobile phones, tablets and desktop computers.
+            <div class="legal-feature">
 
-</p>
+                <h3>Copyright Concerns</h3>
 
-<h2>Our Media Tools</h2>
+                <p>
 
-<p>
+                    Report copyright-related concerns
+                    through our designated email address.
 
-Our downloader is designed to support the
-following features, subject to media availability,
-technical compatibility and access restrictions.
+                </p>
 
-</p>
+            </div>
 
-<div class="feature-grid">
+        </div>
 
-    <div class="feature">
-        ✓ Instagram Reels Downloader
-    </div>
 
-    <div class="feature">
-        ✓ Instagram Photo Downloader
-    </div>
+        <h2>Reporting a Technical Problem</h2>
 
-    <div class="feature">
-        ✓ Instagram Video Downloader
-    </div>
+        <p>
 
-    <div class="feature">
-        ✓ Available Story Downloads
-    </div>
+            To help us investigate, please include:
 
-    <div class="feature">
-        ✓ Available Highlight Downloads
-    </div>
+        </p>
 
-    <div class="feature">
-        ✓ MP3 and M4A Audio Extraction
-    </div>
+        <ul>
 
-    <div class="feature">
-        ✓ Media and Audio Preview
-    </div>
+            <li>The name of the tool you were using.</li>
 
-    <div class="feature">
-        ✓ Carousel and ZIP Downloads
-    </div>
+            <li>A description of the problem.</li>
 
-</div>
+            <li>Your browser and device type.</li>
 
-<h2>Our Image Tools</h2>
+            <li>Any visible error message.</li>
 
-<p>
+            <li>A screenshot, if appropriate.</li>
 
-We also provide online image utilities for
-everyday image processing tasks.
+        </ul>
 
-</p>
+        <div class="legal-notice">
 
-<ul>
+            <p>
 
-    <li>
+                Never send your Instagram password,
+                verification codes, payment details
+                or other sensitive credentials.
 
-        <a href="/image-compressor">
-            Image Compressor
-        </a>
+            </p>
 
-        — Reduce image file size.
+        </div>
 
-    </li>
 
-    <li>
+        <h2>Copyright Requests</h2>
 
-        <a href="/image-resizer">
-            Image Resizer
-        </a>
+        <p>
 
-        — Change image dimensions.
+            If your inquiry concerns copyright,
+            please review our
 
-    </li>
+            <a href="/dmca">Copyright Policy</a>
 
-</ul>
+            before contacting us.
 
-<h2>Responsible Use</h2>
+        </p>
 
-<p>
 
-We encourage users to respect copyright,
-privacy, intellectual property rights and
-applicable platform terms.
+        <h2>Response Availability</h2>
 
-Only download or process content that you
-own or have permission to use.
+        <p>
 
-</p>
+            We aim to review genuine inquiries as
+            reasonably possible.
 
-<h2>Independent Service</h2>
+            Response times may vary depending on
+            availability and the nature of the request.
 
-<p>
+        </p>
 
-Insta Download Dr is not affiliated with,
-endorsed by or sponsored by Instagram or Meta.
 
-All third-party names and trademarks belong
-to their respective owners.
+        <!-- ================================= -->
+        <!-- TERMS AND CONDITIONS -->
+        <!-- ================================= -->
 
-</p>
+        {% elif page == "terms" %}
 
-<h2>Contact Us</h2>
+        <h2>1. Acceptance of Terms</h2>
 
-<p>
+        <p>
 
-For questions, feedback or technical support,
-visit our
+            These Terms and Conditions govern your
+            use of Insta Download Dr and its online tools.
 
-<a href="/contact">Contact Us</a>
+        </p>
 
-page.
+        <p>
 
-</p>
+            By using our services, you agree to comply
+            with these terms and applicable laws.
 
-<!-- ======================================
-PRIVACY POLICY
-======================================= -->
+        </p>
 
-{% elif page == "privacy" %}
 
-<p>
+        <h2>2. Description of Services</h2>
 
-This Privacy Policy explains how Insta Download Dr
-processes information when you access our website
-and use our online tools.
+        <p>
 
-</p>
+            Insta Download Dr provides online tools
+            for supported Instagram media processing,
+            audio extraction, image compression and
+            image resizing.
 
-<h2>1. Information We Process</h2>
+        </p>
 
-<p>
+        <p>
 
-When you use our Instagram downloader, the
-submitted Instagram URL and selected download
-options are processed by our server.
+            Availability depends on technical limitations,
+            third-party services and resource restrictions.
 
-</p>
+        </p>
 
-<p>
 
-Our hosting provider and server infrastructure
-may process technical information including:
+        <h2>3. Authorized Use</h2>
 
-</p>
+        <p>
 
-<ul>
+            You may use our media tools only when you
+            own the relevant content or have permission
+            or another lawful right to download it.
 
-    <li>IP addresses</li>
+        </p>
 
-    <li>Browser and device information</li>
+        <p>
 
-    <li>Request timestamps</li>
+            Public availability of content does not
+            automatically grant permission to download,
+            reproduce, distribute or commercially use it.
 
-    <li>Server and error logs</li>
+        </p>
 
-    <li>Technical request information</li>
+        <p>
 
-</ul>
+            You are responsible for respecting applicable
+            copyright laws, privacy rights and platform terms.
 
-<h2>2. How Information Is Used</h2>
+        </p>
 
-<p>
 
-Information may be processed for the
-following purposes:
+        <h2>4. Prohibited Activities</h2>
 
-</p>
+        <p>
 
-<ul>
+            You must not use our website to:
 
-    <li>Providing requested download functionality</li>
+        </p>
 
-    <li>Retrieving and processing available media</li>
+        <ul>
 
-    <li>Converting available audio files</li>
+            <li>Infringe copyright or other intellectual property rights.</li>
 
-    <li>Preventing abuse and excessive requests</li>
+            <li>Violate another person's privacy.</li>
 
-    <li>Maintaining website security</li>
+            <li>Bypass private-account restrictions or authentication requirements.</li>
 
-    <li>Diagnosing technical problems</li>
+            <li>Access content without appropriate authorization.</li>
 
-    <li>Responding to support requests</li>
+            <li>Distribute malicious software or harmful files.</li>
 
-</ul>
+            <li>Interfere with website security or availability.</li>
 
-<h2>3. Temporary Media Storage</h2>
+            <li>Attempt to bypass processing or rate limits.</li>
 
-<p>
+            <li>Conduct unlawful automated scraping or abusive activity.</li>
 
-Photos, videos, audio files and ZIP archives
-may be temporarily stored on our server
-to provide download and preview functionality.
+        </ul>
 
-</p>
 
-<p>
+        <h2>5. Audio Downloads</h2>
 
-Our downloader is designed to make generated
-download links available for approximately
-10 minutes after processing.
+        <p>
 
-</p>
+            Audio extraction is available only when a
+            supported audio stream can be processed.
 
-<p>
+        </p>
 
-Temporary files are intended to be removed
-automatically after their expiry. Actual
-deletion timing may vary due to server
-operations, cleanup intervals or technical
-issues.
+        <p>
 
-</p>
+            Music, recordings and other audio may be
+            protected by copyright and licensing restrictions.
 
-<p>
+        </p>
 
-Server restarts may also remove temporary
-files before the normal expiry period.
+        <p>
 
-</p>
+            Converting audio into MP3 or M4A does not
+            transfer ownership or grant additional
+            usage rights.
 
-<h2>4. Instagram Login Information</h2>
+        </p>
 
-<p>
+        <p>
 
-Our website does not require users to submit
-their Instagram password to use the downloader.
+            Selecting a higher bitrate does not restore
+            quality that is absent from the source.
 
-</p>
+        </p>
 
-<p>
 
-Do not submit passwords, authentication tokens
-or other confidential account information
-through our website.
+        <h2>6. Image Tools</h2>
 
-</p>
+        <p>
 
-<h2>5. Image Processing Tools</h2>
+            You are responsible for having appropriate
+            rights to images you process using our tools.
 
-<p>
+        </p>
 
-Our website also provides image compression
-and image resizing tools.
+        <p>
 
-</p>
+            Compression, resizing and format conversion
+            may change image quality, dimensions,
+            metadata or other properties.
 
-<p>
+        </p>
 
-The processing method depends on the
-implementation of each tool.
+        <p>
 
-Users should avoid submitting confidential
-or sensitive images unless they understand
-how the relevant tool processes them.
+            Keep a backup of important original files.
 
-</p>
+        </p>
 
-<h2>6. Cookies, Analytics and Advertising</h2>
 
-<p>
+        <h2>7. Service Availability</h2>
 
-Our website may use browser storage or
-cookies where required for website
-functionality and user preferences.
+        <p>
 
-</p>
+            We do not guarantee that every Instagram
+            link, media format, Story, Highlight or
+            audio stream will be supported.
 
-<p>
+        </p>
 
-If analytics or advertising services are
-introduced, this policy will be updated
-to describe the relevant providers,
-information processing and available
-privacy choices.
+        <p>
 
-</p>
+            Third-party changes, access restrictions,
+            hosting limitations and technical problems
+            may affect service availability.
 
-<p>
+        </p>
 
-Where required by applicable law, appropriate
-consent mechanisms will be provided before
-using non-essential cookies or similar
-technologies.
 
-</p>
+        <h2>8. Temporary Downloads</h2>
 
-<h2>7. Third-Party Services</h2>
+        <p>
 
-<p>
+            Generated download links are temporary
+            and may expire after approximately
+            ten minutes.
 
-Our website relies on third-party hosting
-and may communicate with external media
-services to retrieve available content.
+        </p>
 
-</p>
+        <p>
 
-<p>
+            We do not provide permanent media storage
+            or backup services.
 
-These services may process technical request
-information according to their own policies.
+        </p>
 
-</p>
 
-<p>
+        <h2>9. Intellectual Property</h2>
 
-Relevant third-party privacy policies include:
+        <p>
 
-</p>
+            Third-party media, trademarks and other
+            intellectual property remain the property
+            of their respective rights holders.
 
-<ul>
+        </p>
 
-    <li>
+        <p>
 
-        <a href="https://render.com/privacy"
-           target="_blank"
-           rel="noopener noreferrer">
+            Insta Download Dr does not claim ownership
+            of Instagram content processed through
+            its tools.
 
-            Render Privacy Policy
+        </p>
 
-        </a>
 
-    </li>
+        <h2>10. Disclaimer and Liability</h2>
 
-    <li>
+        <p>
 
-        <a href="https://privacycenter.instagram.com/policy/"
-           target="_blank"
-           rel="noopener noreferrer">
+            Our services are provided on an
+            "as available" and "as is" basis,
+            to the extent permitted by applicable law.
 
-            Meta Privacy Policy
+        </p>
 
-        </a>
+        <p>
 
-    </li>
+            We do not guarantee uninterrupted service,
+            error-free operation, specific output quality
+            or compatibility with every media source.
 
-</ul>
+        </p>
 
-<h2>8. Information Security</h2>
+        <p>
 
-<p>
+            To the extent permitted by applicable law,
+            we are not responsible for losses resulting
+            from unauthorized use, service interruptions
+            or failure to preserve original files.
 
-We aim to use reasonable technical safeguards
-to protect website operations and temporary
-media files.
+        </p>
 
-</p>
+        <p>
 
-<p>
+            Nothing in these terms excludes rights
+            or protections that cannot lawfully be
+            excluded.
 
-However, no internet service or storage system
-can guarantee complete security.
+        </p>
 
-</p>
 
-<h2>9. Your Privacy Rights</h2>
+        <h2>11. Third-Party Platforms</h2>
 
-<p>
+        <p>
 
-Depending on your location and applicable
-law, you may have rights relating to access,
-correction, deletion or restriction of
-personal information.
+            Insta Download Dr is an independent website.
 
-</p>
+            We are not affiliated with or endorsed by
+            Instagram or Meta.
 
-<p>
+        </p>
 
-You may contact us with privacy-related
-requests using the email address below.
+        <p>
 
-</p>
+            Users remain responsible for complying
+            with applicable third-party service terms.
 
-<h2>10. Policy Updates</h2>
+        </p>
 
-<p>
 
-This Privacy Policy may be updated when
-our website features, data processing
-practices or applicable requirements change.
+        <h2>12. Privacy</h2>
 
-</p>
+        <p>
 
-<h2>11. Contact</h2>
+            Please review our
 
-<p>
+            <a href="/privacy">Privacy Policy</a>
 
-For privacy-related questions, contact:
+            for information about media processing,
+            temporary storage and analytics preferences.
 
-</p>
+        </p>
 
-<p>
 
-<a href="mailto:abhijeetmorya55@gmail.com">
+        <h2>13. Changes and Restrictions</h2>
 
-abhijeetmorya55@gmail.com
+        <p>
 
-</a>
+            We may modify, suspend or discontinue
+            website features when necessary.
 
-</p>
+        </p>
 
-<!-- ======================================
-CONTACT US
-======================================= -->
+        <p>
 
-{% elif page == "contact" %}
+            Access may be restricted to prevent abuse,
+            security threats or unlawful activity.
 
-<p>
+        </p>
 
-Have a question, suggestion or problem with
-Insta Download Dr? You can contact us using
-the information below.
+        <p>
 
-</p>
+            These terms may be updated as our services
+            or applicable requirements change.
 
-<div class="contact-box">
+        </p>
 
-    <h2>Email Support</h2>
 
-    <p>
+        <h2>14. Contact Information</h2>
 
-        <a href="mailto:abhijeetmorya55@gmail.com">
+        <p>
 
-            abhijeetmorya55@gmail.com
+            For questions about these terms, contact:
 
-        </a>
+            <a href="mailto:abhijeetmorya55@gmail.com">
 
-    </p>
+                abhijeetmorya55@gmail.com
 
-    <a class="email-btn"
-       href="mailto:abhijeetmorya55@gmail.com?subject=Insta%20Download%20Dr%20Support">
+            </a>
 
-        Send Email
+        </p>
 
-    </a>
 
-</div>
+        <!-- ================================= -->
+        <!-- COPYRIGHT AND DMCA POLICY -->
+        <!-- ================================= -->
 
-<h2>How Can We Help?</h2>
+        {% elif page == "dmca" %}
 
-<ul>
+        <h2>1. Respect for Copyright</h2>
 
-    <li>Download errors</li>
+        <p>
 
-    <li>Photo or video preview problems</li>
+            Insta Download Dr respects intellectual
+            property rights and expects users to
+            do the same.
 
-    <li>Audio extraction problems</li>
+        </p>
 
-    <li>Image compressor and resizer issues</li>
+        <p>
 
-    <li>Feature suggestions</li>
+            Our tools are intended for content that
+            users own or have permission or another
+            lawful right to download.
 
-    <li>Privacy-related questions</li>
+        </p>
 
-    <li>Copyright concerns</li>
 
-    <li>Business and advertising inquiries</li>
+        <h2>2. Nature of Our Services</h2>
 
-</ul>
+        <p>
 
-<h2>Reporting a Technical Problem</h2>
+            Insta Download Dr provides media processing
+            tools that attempt to retrieve supported
+            and accessible media when requested by users.
 
-<p>
+        </p>
 
-To help us understand your issue, please
-include relevant information such as:
+        <p>
 
-</p>
+            Media may be temporarily processed and
+            stored to generate previews, downloads,
+            audio files and ZIP archives.
 
-<ul>
+        </p>
 
-    <li>The tool you were using</li>
+        <p>
 
-    <li>A description of the problem</li>
+            We do not operate a permanent public
+            catalogue of Instagram media.
 
-    <li>The error message, if available</li>
+        </p>
 
-    <li>Your browser and device type</li>
 
-    <li>A screenshot, if appropriate</li>
+        <h2>3. Reporting Copyright Infringement</h2>
 
-</ul>
+        <p>
 
-<div class="notice">
+            If you believe our services are being used
+            to infringe your copyright, you may submit
+            a copyright complaint.
 
-Never send passwords, authentication codes,
-private account credentials or sensitive
-personal information in a support request.
+        </p>
 
-</div>
+        <p>
 
-<h2>Copyright Requests</h2>
+            Please include sufficient information
+            for us to identify and investigate the issue.
 
-<p>
+        </p>
 
-For intellectual property complaints,
-please review our
+        <ol>
 
-<a href="/dmca">Copyright Policy</a>
+            <li>
 
-before submitting your request.
+                Your name and appropriate contact information.
 
-</p>
+            </li>
 
-<h2>Response Time</h2>
+            <li>
 
-<p>
+                Identification of the copyrighted work
+                you believe has been infringed.
 
-We aim to review support requests as soon
-as reasonably possible. Response times
-may vary depending on the issue and
-request volume.
+            </li>
 
-</p>
+            <li>
 
-<!-- ======================================
-TERMS AND CONDITIONS
-======================================= -->
+                Identification of the allegedly infringing
+                material and relevant URLs.
 
-{% elif page == "terms" %}
+            </li>
 
-<p>
+            <li>
 
-These Terms and Conditions govern your use
-of Insta Download Dr and its online media
-and image processing tools.
+                A statement that you have a good-faith
+                belief the disputed use is not authorized
+                by the rights holder, its agent or the law.
 
-</p>
+            </li>
 
-<p>
+            <li>
 
-By using this website, you agree to use
-the service in accordance with these terms
-and applicable law.
+                A statement that the information in
+                your complaint is accurate and that
+                you are the rights holder or authorized
+                to act on their behalf.
 
-</p>
+            </li>
 
-<h2>1. Acceptable Use</h2>
+            <li>
 
-<p>
+                Your physical or electronic signature,
+                and any additional information required
+                by applicable law.
 
-You may use our tools to download or
-process content that you own, have
-permission to use or are otherwise
-lawfully authorized to access.
+            </li>
 
-</p>
+        </ol>
 
-<p>
 
-You are responsible for ensuring that your
-use of the service complies with applicable
-laws and relevant platform terms.
+        <div class="contact-box">
 
-</p>
+            <h3>Copyright Complaint Email</h3>
 
-<h2>2. Prohibited Activities</h2>
+            <p class="contact-email">
 
-<p>
+                <a href="mailto:abhijeetmorya55@gmail.com">
 
-You must not use this website to:
+                    abhijeetmorya55@gmail.com
 
-</p>
+                </a>
 
-<ul>
+            </p>
 
-    <li>Infringe copyright or intellectual property rights</li>
+            <a class="legal-button"
+               href="mailto:abhijeetmorya55@gmail.com?subject=Copyright%20Infringement%20Notice">
 
-    <li>Violate another person's privacy</li>
+                Submit Copyright Complaint
 
-    <li>Bypass private accounts or access restrictions</li>
+            </a>
 
-    <li>Distribute unauthorized copyrighted content</li>
+        </div>
 
-    <li>Upload or distribute malicious files</li>
 
-    <li>Abuse or overload our server infrastructure</li>
+        <h2>4. Review and Response</h2>
 
-    <li>Circumvent rate limits or security controls</li>
+        <p>
 
-    <li>Engage in unlawful activities</li>
+            We may review copyright complaints and
+            request additional information where necessary.
 
-</ul>
+        </p>
 
-<h2>3. Content Ownership</h2>
+        <p>
 
-<p>
+            Where appropriate and technically possible,
+            we may restrict access to relevant material,
+            disable processing or remove temporary files.
 
-All third-party media remains the property
-of its respective copyright owners.
+        </p>
 
-</p>
+        <p>
 
-<p>
+            We cannot remove original content hosted
+            directly on Instagram or other independent
+            third-party platforms.
 
-Using our downloader does not transfer
-ownership, copyright or permission to
-redistribute downloaded content.
+        </p>
 
-</p>
 
-<h2>4. Audio and Music</h2>
+        <h2>5. Counter-Notifications</h2>
 
-<p>
+        <p>
 
-Audio tracks, music and recordings may be
-protected by copyright or licensing agreements.
+            If you believe a copyright-related restriction
+            was applied because of a mistake or
+            misidentification, you may contact us
+            with a counter-notification.
 
-</p>
+        </p>
 
-<p>
+        <p>
 
-Users must ensure that they have the
-necessary rights before downloading,
-reusing, publishing or distributing audio
-obtained through our service.
+            Include your contact information,
+            identification of the disputed material,
+            an explanation of the alleged mistake
+            and any statements or signatures required
+            by applicable law.
 
-</p>
+        </p>
 
-<h2>5. Service Availability</h2>
+        <p>
 
-<p>
+            Counter-notifications will be considered
+            according to applicable legal requirements.
 
-Our website is provided on an as-available
-basis.
+        </p>
 
-</p>
 
-<p>
+        <h2>6. Repeat Infringement</h2>
 
-Downloads may fail due to platform
-restrictions, expired media, server limits,
-network problems or changes in third-party
-services.
+        <p>
 
-</p>
+            Where appropriate and technically feasible,
+            we may restrict access associated with
+            repeated infringement or misuse of
+            our services.
 
-<p>
+        </p>
 
-We do not guarantee that every Instagram
-link, media type or audio track will be
-available for download.
 
-</p>
+        <h2>7. False or Misleading Notices</h2>
 
-<h2>6. Media Quality</h2>
+        <p>
 
-<p>
+            Copyright complaints and counter-notifications
+            should be submitted accurately and in good faith.
 
-Downloaded media quality depends on the
-available source.
+        </p>
 
-</p>
+        <p>
 
-<p>
+            Knowingly false statements may have legal
+            consequences under applicable law.
 
-Audio conversion to a higher output bitrate
-does not restore quality lost in the
-original recording.
+        </p>
 
-</p>
 
-<h2>7. Temporary Files</h2>
+        <h2>8. Third-Party Content</h2>
 
-<p>
+        <p>
 
-Generated download links and temporary
-files are not intended for permanent
-storage.
+            Instagram media remains subject to the
+            rights of its respective owners.
 
-</p>
+            Insta Download Dr does not grant permission
+            to reproduce, distribute or commercially
+            exploit third-party content.
 
-<p>
+        </p>
 
-Users are responsible for saving their
-authorized files before the links expire.
 
-</p>
+        <h2>9. Policy Scope</h2>
 
-<h2>8. Third-Party Platforms</h2>
+        <p>
 
-<p>
+            This policy describes our general approach
+            to copyright complaints.
 
-Insta Download Dr is an independent service.
+        </p>
 
-We do not control Instagram, Meta or other
-third-party platforms.
+        <p>
 
-</p>
+            It does not constitute a claim of registered
+            DMCA agent status or automatic eligibility
+            for any statutory safe-harbor protection.
 
-<p>
+        </p>
 
-Users must respect the terms and applicable
-restrictions of those services.
 
-</p>
+        <h2>10. Contact Us</h2>
 
-<h2>9. Disclaimer and Liability</h2>
+        <p>
 
-<p>
+            For copyright-related inquiries, contact:
 
-To the extent permitted by applicable law,
-the service is provided without guarantees
-of uninterrupted operation, availability
-or suitability for a particular purpose.
+            <a href="mailto:abhijeetmorya55@gmail.com">
 
-</p>
+                abhijeetmorya55@gmail.com
 
-<p>
+            </a>
 
-Nothing in these terms excludes rights or
-liabilities that cannot lawfully be excluded.
+        </p>
 
-</p>
 
-<h2>10. Changes to the Service</h2>
+        <!-- ================================= -->
+        <!-- FALLBACK -->
+        <!-- ================================= -->
 
-<p>
+        {% else %}
 
-We may update, restrict, suspend or remove
-website features when necessary for
-maintenance, security or compliance.
+        <h2>Page Information</h2>
 
-</p>
+        <p>
 
-<h2>11. Contact</h2>
+            The requested information is currently
+            unavailable.
 
-<p>
+        </p>
 
-Questions about these terms can be sent to:
+        <a href="/" class="legal-button">
 
-</p>
-
-<p>
-
-<a href="mailto:abhijeetmorya55@gmail.com">
-
-abhijeetmorya55@gmail.com
-
-</a>
-
-</p>
-
-<!-- ======================================
-COPYRIGHT AND DMCA POLICY
-======================================= -->
-
-{% elif page == "dmca" %}
-
-<p>
-
-Insta Download Dr respects copyright and
-intellectual property rights.
-
-</p>
-
-<p>
-
-Our website is intended for downloading
-and processing content that users own or
-are authorized to use.
-
-</p>
-
-<h2>1. Copyright Ownership</h2>
-
-<p>
-
-All third-party photos, videos, music,
-audio recordings and other media belong
-to their respective rights holders.
-
-</p>
-
-<p>
-
-Our service does not grant permission to
-copy, publish or redistribute copyrighted
-material.
-
-</p>
-
-<h2>2. Copyright Complaints</h2>
-
-<p>
-
-If you believe that material accessible
-through our service infringes your copyright,
-you may submit a copyright complaint.
-
-</p>
-
-<div class="contact-box">
-
-    <h2>Copyright Contact</h2>
-
-    <p>
-
-        <a href="mailto:abhijeetmorya55@gmail.com">
-
-            abhijeetmorya55@gmail.com
+            Return to Homepage
 
         </a>
 
-    </p>
+        {% endif %}
 
-    <a class="email-btn"
-       href="mailto:abhijeetmorya55@gmail.com?subject=Copyright%20Complaint">
+    </article>
 
-        Submit Copyright Complaint
 
-    </a>
+    <!-- RELATED LEGAL PAGES -->
 
-</div>
+    <nav class="legal-navigation"
+         aria-label="Information pages">
 
-<h2>3. Information to Include</h2>
-
-<p>
-
-Please provide the following information
-where applicable:
-
-</p>
-
-<ul>
-
-    <li>
-
-        Your full name and contact information.
-
-    </li>
-
-    <li>
-
-        Identification of the copyrighted work.
-
-    </li>
-
-    <li>
-
-        Identification of the allegedly infringing
-        material and relevant URLs.
-
-    </li>
-
-    <li>
-
-        Information reasonably sufficient to
-        locate the material.
-
-    </li>
-
-    <li>
-
-        A statement that you have a good-faith
-        belief that the disputed use is not
-        authorized by the copyright owner,
-        its agent or the law.
-
-    </li>
-
-    <li>
-
-        A statement that the information in
-        your complaint is accurate.
-
-    </li>
-
-    <li>
-
-        Where applicable, a statement under
-        penalty of perjury that you are the
-        copyright owner or authorized to act
-        on the owner's behalf.
-
-    </li>
-
-    <li>
-
-        Your physical or electronic signature.
-
-    </li>
-
-</ul>
-
-<h2>4. Complaint Review</h2>
-
-<p>
-
-We will review copyright complaints and
-take appropriate action where required
-by applicable law.
-
-</p>
-
-<p>
-
-Depending on the circumstances, appropriate
-action may include removing temporary
-files, restricting access to material
-or implementing measures to prevent abuse.
-
-</p>
-
-<h2>5. Third-Party Content</h2>
-
-<p>
-
-Original Instagram content is hosted and
-controlled by the relevant third-party
-platform and content owner.
-
-</p>
-
-<p>
-
-We cannot directly remove original posts
-from Instagram. Complaints concerning
-original posts may also need to be
-submitted to the relevant platform.
-
-</p>
-
-<h2>6. Repeat Infringement</h2>
-
-<p>
-
-Where applicable, we may restrict access
-to our service in response to repeated
-infringement or misuse.
-
-</p>
-
-<h2>7. Counter-Notifications</h2>
-
-<p>
-
-If you believe material was restricted
-or removed in error, you may contact us
-with relevant information.
-
-Any counter-notification will be handled
-according to applicable legal requirements.
-
-</p>
-
-<h2>8. Important Notice</h2>
-
-<p>
-
-Submitting knowingly false copyright
-complaints may have legal consequences.
-
-Please ensure that the information
-provided is accurate and complete.
-
-</p>
-
-{% else %}
-
-<p>
-
-The requested information is currently
-unavailable.
-
-</p>
-
-{% endif %}
-
-<!-- BACK HOME -->
-
-<a href="/" class="back-home">
-
-    ← Back to Home
-
-</a>
-
-</main>
-
-<!-- FOOTER -->
-
-<footer>
-
-    <div class="footer-brand">
-
-        Insta Download Dr
-
-    </div>
-
-    <p>
-
-        Free Instagram Media and Image Tools
-
-    </p>
-
-    <nav class="footer-links"
-         aria-label="Footer navigation">
-
-        <a href="/">Home</a>
+        {% if page != "about" %}
 
         <a href="/about">About Us</a>
 
-        <a href="/privacy">Privacy Policy</a>
+        {% endif %}
+
+
+        {% if page != "contact" %}
 
         <a href="/contact">Contact Us</a>
 
-        <a href="/terms">
-            Terms &amp; Conditions
-        </a>
+        {% endif %}
+
+
+        {% if page != "privacy" %}
+
+        <a href="/privacy">Privacy Policy</a>
+
+        {% endif %}
+
+
+        {% if page != "terms" %}
+
+        <a href="/terms">Terms and Conditions</a>
+
+        {% endif %}
+
+
+        {% if page != "dmca" %}
 
         <a href="/dmca">Copyright Policy</a>
 
+        {% endif %}
+
+        <a href="/">Home</a>
+
     </nav>
 
-    <p>© 2026 Insta Download Dr</p>
+</div>
 
-    <p>
+{% endblock %}
 
-        Not affiliated with Instagram or Meta.
 
-    </p>
+{% block scripts %}
 
-    <p>
+<script>
 
-        Respect copyright and content ownership.
+document.addEventListener("DOMContentLoaded", function () {
 
-    </p>
+    const button = document.getElementById(
+        "legalCookiePreferences"
+    );
 
-</footer>
+    const status = document.getElementById(
+        "legalCookieStatus"
+    );
 
-</body>
+    if (!button) {
 
-</html>
+        return;
+
+    }
+
+    button.addEventListener("click", function () {
+
+        if (typeof window.openCookieSettings === "function") {
+
+            if (status) {
+
+                status.textContent = "";
+
+            }
+
+            window.openCookieSettings();
+
+        } else if (status) {
+
+            status.textContent =
+                "Cookie settings are currently unavailable. Please reload the page.";
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}
