@@ -2,44 +2,49 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-   <meta name="google-site-verification" content="Gy97OGg8PQnPWlmLk8_cXnsOF1IKGbMF6Z4l4HUd47c" /> 
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<meta name="google-site-verification"
+content="Gy97OGg8PQnPWlmLk8_cXnsOF1IKGbMF6Z4l4HUd47c">
 
-<title>Instagram Downloader - Download Reels, Photos & Videos | Insta Download Dr</title>
+<title>Instagram Downloader - Reels, Photos & Videos | Insta Download Dr</title>
 
-<meta name="description" content="Free Instagram downloader to download available public Instagram Reels, videos, photos and carousel posts. No registration required.">
+<meta name="description" content="Download authorized Instagram reels, photos, videos and available carousel media. Free online media tools with previews and ZIP downloads.">
 
 <meta name="robots" content="index, follow">
 
 <link rel="canonical" href="https://instadownload-dr.onrender.com/">
 
-<meta property="og:title" content="Insta Download Dr - Free Instagram Downloader">
-
-<meta property="og:description" content="Download available Instagram Reels, Photos and Videos online.">
-
+<meta property="og:title" content="Insta Download Dr - Instagram Downloader">
+<meta property="og:description" content="Download available Instagram media you own or have permission to download.">
 <meta property="og:type" content="website">
-
 <meta property="og:url" content="https://instadownload-dr.onrender.com/">
 
+<meta name="theme-color" content="#833ab4">
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Insta Download Dr",
+    "url": "https://instadownload-dr.onrender.com/"
+}
+</script>
+
 <style>
-.clear-btn {
-    background: #fee2e2;
-    color: #dc2626;
-    font-size: 18px;
-    padding: 12px 15px;
-    border-radius: 10px;
-    cursor: pointer;
-}
 
-.clear-btn:hover {
-    background: #dc2626;
-    color: white;
-}
-
-.input-row input {
-    min-width: 0;
+:root {
+    --primary: #833ab4;
+    --secondary: #e1306c;
+    --background: #f8f6fc;
+    --surface: #ffffff;
+    --text: #20202c;
+    --muted: #666579;
+    --border: #e8e4ee;
+    --success: #15803d;
+    --danger: #dc2626;
 }
 
 * {
@@ -48,176 +53,550 @@
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f6f7fb;
-    color: #202124;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
 }
 
-header {
-    background: linear-gradient(120deg, #833ab4, #fd1d1d, #fcb045);
+button, input, a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button, input {
+    font: inherit;
+}
+
+button, a {
+    touch-action: manipulation;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: var(--primary);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+    outline: 3px solid #c084fc;
+    outline-offset: 3px;
+}
+
+.site-header {
+    background: #171722;
     color: white;
-    padding: 25px;
+}
+
+.navbar {
+    max-width: 1100px;
+    margin: auto;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    color: white;
+    text-decoration: none;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.brand-icon {
+    display: inline-block;
+    margin-right: 6px;
+    color: #f472b6;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.nav-links a {
+    color: #eee;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.nav-links a:hover {
+    color: #f9a8d4;
+}
+
+.hero {
     text-align: center;
+    padding: 48px 15px 24px;
 }
 
-header h1 {
+.hero h1 {
+    font-size: clamp(28px, 5vw, 46px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+}
+
+.hero p {
+    color: var(--muted);
     margin: 0;
-    font-size: 30px;
-}
-
-header p {
-    margin-bottom: 0;
 }
 
 .container {
-    max-width: 850px;
-    margin: 35px auto;
-    padding: 15px;
+    max-width: 900px;
+    margin: auto;
+    padding: 0 18px 40px;
 }
 
 .card {
-    background: white;
-    padding: 25px;
-    border-radius: 18px;
-    box-shadow: 0 5px 25px #00000010;
-}
-
-h2 {
-    text-align: center;
+    background: var(--surface);
+    padding: 28px;
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 40px #3010500a;
 }
 
 .tabs {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
 }
 
 .tab {
-    background: #eeeeee;
-    color: #333;
-    padding: 12px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    flex: 1;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 15px 8px;
+    color: var(--primary);
+    background: #f4edf9;
+    font-weight: bold;
 }
 
 .tab.active {
-    background: #833ab4;
+    background: var(--primary);
     color: white;
+}
+
+.tab-icon {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 4px;
+}
+
+.input-label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
 }
 
 .input-row {
     display: flex;
     gap: 8px;
+    align-items: stretch;
 }
 
-input {
+.input-row input {
     width: 100%;
+    min-width: 0;
     padding: 15px;
-    border: 1px solid #ddd;
-    border-radius: 10px;
+    border: 1px solid #d8d3e1;
+    border-radius: 12px;
     font-size: 16px;
+    background: #faf9fc;
 }
 
-button, .download-btn {
-    cursor: pointer;
+.paste-btn,
+.clear-btn {
     border: none;
-    border-radius: 10px;
-    padding: 14px;
-    font-size: 15px;
+    padding: 12px 16px;
+    border-radius: 12px;
     font-weight: bold;
 }
 
-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
+.paste-btn {
+    color: var(--primary);
+    background: #f1e8fa;
 }
 
-.paste {
-    background: #eeeeee;
+.clear-btn {
+    color: var(--danger);
+    background: #fee2e2;
 }
 
 .main-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     width: 100%;
-    margin-top: 15px;
-    background: linear-gradient(120deg, #833ab4, #e1306c);
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(
+        120deg, #833ab4, #e1306c
+    );
     color: white;
+    font-weight: bold;
+    font-size: 17px;
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.main-btn:hover {
+    filter: brightness(1.06);
+}
+
+button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.permission-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 15px 0 0;
+}
+
+.permission-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 16px;
+}
+
+.permission-check input {
+    accent-color: var(--primary);
+    margin-top: 5px;
+    flex-shrink: 0;
 }
 
 #status {
     text-align: center;
-    margin-top: 20px;
+    margin-top: 18px;
     overflow-wrap: anywhere;
+}
+
+#status:empty {
+    display: none;
+}
+
+.status-error {
+    color: var(--danger);
+}
+
+.status-success {
+    color: var(--success);
+}
+
+.status-loading {
+    color: var(--primary);
+}
+
+.status-warning {
+    color: #92400e;
+}
+
+.spinner {
+    width: 19px;
+    height: 19px;
+    border: 3px solid #ffffff60;
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 #results {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns:
+        repeat(auto-fit, minmax(200px, 1fr));
     gap: 15px;
     margin-top: 20px;
 }
 
-.media-card {
-    border: 1px solid #eee;
-    border-radius: 12px;
-    padding: 10px;
-    text-align: center;
-    min-width: 0;
+#results:empty {
+    display: none;
 }
 
-.media-card img {
+.media-card {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+}
+
+.media-card img,
+.media-card video {
+    display: block;
     width: 100%;
-    height: 250px;
+    height: 260px;
     object-fit: contain;
-    background: #f4f4f4;
-    border-radius: 8px;
+    background: #f2f0f5;
+    border-radius: 10px;
+}
+
+.media-card p {
+    margin: 10px 0;
+    font-weight: bold;
 }
 
 .download-btn {
     display: block;
-    background: #16a34a;
+    background: #15803d;
     color: white;
     text-decoration: none;
     text-align: center;
-    margin-top: 10px;
+    padding: 13px;
+    border-radius: 10px;
+    font-weight: bold;
 }
 
-#downloadAll {
-    margin-top: 20px;
+.download-btn:hover {
+    background: #166534;
+}
+
+#downloadAll:not(:empty) {
+    margin-top: 18px;
+}
+
+#expiry {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 12px;
+}
+
+#expiry:empty {
+    display: none;
+}
+
+.section {
+    margin-top: 32px;
+}
+
+.section h2 {
+    text-align: center;
+    font-size: 25px;
+    margin: 0 0 20px;
+}
+
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.tool-card {
+    display: block;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.tool-card:hover {
+    border-color: var(--primary);
+}
+
+.tool-icon {
+    font-size: 30px;
+    color: var(--primary);
+}
+
+.tool-card h3 {
+    margin: 8px 0;
+}
+
+.tool-card p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
 }
 
 .info {
     background: white;
     padding: 25px;
-    margin-top: 25px;
-    border-radius: 15px;
-    line-height: 1.8;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    text-align: center;
+}
+
+.step-number {
+    display: grid;
+    place-items: center;
+    margin: auto;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #f1e8fa;
+    color: var(--primary);
+    font-weight: bold;
+}
+
+.steps h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.steps p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.feature {
+    background: #faf8fc;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+details {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+details p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 0;
 }
 
 footer {
+    background: #171722;
+    color: #dedee7;
+    padding: 35px 20px;
     text-align: center;
-    padding: 25px;
-    color: #666;
+}
+
+footer h2 {
+    color: white;
+    margin-top: 0;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.footer-links a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+footer p {
     font-size: 13px;
 }
 
-@media(max-width: 500px) {
-    .card {
-        padding: 15px;
+@media (max-width: 600px) {
+
+    .navbar {
+        justify-content: center;
+        text-align: center;
     }
 
-    header h1 {
-        font-size: 25px;
+    .nav-links {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .hero {
+        padding-top: 30px;
+    }
+
+    .card {
+        padding: 16px;
+        border-radius: 16px;
     }
 
     .container {
-        margin-top: 10px;
+        padding-left: 12px;
+        padding-right: 12px;
     }
 
     .tab {
         font-size: 13px;
+        padding: 12px 5px;
+    }
+
+    .paste-btn,
+    .clear-btn {
+        padding: 10px;
+    }
+
+    .input-row {
+        gap: 5px;
+    }
+
+    .input-row input {
+        padding: 12px 9px;
+    }
+
+    .steps {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tool-card {
+        padding: 15px 8px;
+    }
+
+    .tool-card h3 {
+        font-size: 16px;
+    }
+
+    .info {
+        padding: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .spinner {
+        animation: none;
     }
 }
 
@@ -226,199 +605,637 @@ footer {
 
 <body>
 
-<header>
-    <h1>Insta Download Dr</h1>
-    <p>Instagram Photo, Video & Reels Downloader</p>
+<header class="site-header">
+
+    <nav class="navbar" aria-label="Main navigation">
+
+        <a class="brand" href="/">
+            <span class="brand-icon">◎</span>
+            Insta Download Dr
+        </a>
+
+        <div class="nav-links">
+            <a href="/">Downloader</a>
+            <a href="/image-compressor">Compressor</a>
+            <a href="/image-resizer">Resizer</a>
+        </div>
+
+    </nav>
+
 </header>
+
+<section class="hero">
+
+    <h1>Instagram Downloader</h1>
+
+    <p>Reels, Photos, Videos &amp; Carousel Media</p>
+
+</section>
 
 <main class="container">
 
-<div style="background:white;padding:15px;border-radius:12px;margin-bottom:20px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
-
-    <a href="/" style="background:#833ab4;color:white;padding:12px;border-radius:8px;text-decoration:none;">
-        Instagram Downloader
-    </a>
-
-    <a href="/image-compressor" style="background:#16a34a;color:white;padding:12px;border-radius:8px;text-decoration:none;">
-       
-<a href="/image-resizer" style="background:#2563eb;color:white;padding:12px;border-radius:8px;text-decoration:none;">
-    Image Resizer
-</a>
-
-        Image Compressor
-    </a>
-
-</div>
-
-<div class="card">
-
-    <h2>Instagram Downloader</h2>
+<section class="card" aria-label="Instagram downloader">
 
     <div class="tabs">
-        <button class="tab active"
-            onclick="selectType('Reel', this)">Reels</button>
 
-        <button class="tab"
-            onclick="selectType('Post', this)">Photos</button>
+        <button type="button"
+            class="tab active"
+            data-type="Reel"
+            aria-pressed="true">
 
-        <button class="tab"
-            onclick="selectType('Story', this)">Stories</button>
+            <span class="tab-icon">▷</span>
+            Reels
+
+        </button>
+
+        <button type="button"
+            class="tab"
+            data-type="Post"
+            aria-pressed="false">
+
+            <span class="tab-icon">▧</span>
+            Photos
+
+        </button>
+
+        <button type="button"
+            class="tab"
+            data-type="Story"
+            aria-pressed="false">
+
+            <span class="tab-icon">◷</span>
+            Stories
+
+        </button>
+
     </div>
 
-    <div class="input-row">
+    <form id="downloadForm" novalidate>
 
-        <input id="url"
-            type="url"
-            placeholder="Paste Instagram link here">
+        <label for="url" class="input-label">
+            Instagram media link
+        </label>
 
-     <button class="paste"
-    onclick="pasteLink()">Paste</button>
+        <div class="input-row">
 
-  
+            <input
+                id="url"
+                type="text"
+                inputmode="url"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="2048"
+                placeholder="Paste Instagram reel link">
 
-<button type="button" class="clear-btn"
-    onclick="clearLink()" aria-label="Clear link">
-    ✕
-</button>
+            <button
+                type="button"
+                id="pasteButton"
+                class="paste-btn">
 
+                Paste
 
-    </div>
+            </button>
 
-    <button id="downloadButton"
-        class="main-btn"
-        onclick="getMedia()">
-        Get Download Link
-    </button>
+            <button
+                type="button"
+                id="clearButton"
+                class="clear-btn"
+                aria-label="Clear link">
 
-    <div id="status" role="status"></div>
+                ✕
+
+            </button>
+
+        </div>
+
+        <label class="permission-check">
+
+            <input type="checkbox" id="permission">
+
+            <span>
+                I own this content or have permission
+                to download it.
+            </span>
+
+        </label>
+
+        <button
+            type="submit"
+            id="downloadButton"
+            class="main-btn">
+
+            Get Download Link
+
+        </button>
+
+    </form>
+
+    <p class="permission-note">
+        No Instagram password required.
+        Media availability depends on Instagram restrictions.
+    </p>
+
+    <div id="status"
+        role="status"
+        aria-live="polite"></div>
 
     <div id="results"></div>
 
     <div id="downloadAll"></div>
 
-</div>
+    <div id="expiry"></div>
 
-<div class="info">
+</section>
 
-    <h2>How to Download?</h2>
+<section class="section">
 
-    <p>1. Open Instagram and copy the media link.</p>
-    <p>2. Paste the link into Insta Download Dr.</p>
-    <p>3. Click Get Download Link.</p>
-    <p>4. Download individual photos or all available photos together.</p>
+    <h2>Free Image Tools</h2>
 
-</div>
+    <div class="tools-grid">
 
-<div class="info">
+        <a href="/image-compressor" class="tool-card">
 
-    <h2>Features</h2>
+            <div class="tool-icon">⇲</div>
 
-    <p>✓ Instagram Reels Downloader</p>
-    <p>✓ Instagram Video Downloader</p>
-    <p>✓ Photo Preview</p>
-    <p>✓ Carousel Photo Download</p>
-    <p>✓ Download All Photos as ZIP</p>
-    <p>✓ No Instagram Password Required</p>
+            <h3>Image Compressor</h3>
 
-    <small>
-        Media availability depends on Instagram's
-        public access restrictions.
-    </small>
+            <p>Reduce image file size online.</p>
 
-</div>
+        </a>
 
-</main>
+        <a href="/image-resizer" class="tool-card">
 
+            <div class="tool-icon">⛶</div>
 
-<footer style="background:#171722;color:white;padding:30px;text-align:center;">
+            <h3>Image Resizer</h3>
 
-    <h2>Insta Download Dr</h2>
+            <p>Change image dimensions easily.</p>
 
-    <p>Free Instagram Media Tools</p>
-
-    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:15px;">
-
-        <a href="/" style="color:white;">Home</a>
-        <a href="/about" style="color:white;">About Us</a>
-        <a href="/privacy" style="color:white;">Privacy Policy</a>
-        <a href="/contact" style="color:white;">Contact Us</a>
-        <a href="/terms" style="color:white;">Terms & Conditions</a>
-        <a href="/dmca" style="color:white;">Copyright Policy</a>
+        </a>
 
     </div>
 
+</section>
+
+<section class="section info">
+
+    <h2>How to Download Instagram Media?</h2>
+
+    <div class="steps">
+
+        <div>
+
+            <div class="step-number">1</div>
+
+            <h3>Copy Link</h3>
+
+            <p>Copy the link to your authorized Instagram media.</p>
+
+        </div>
+
+        <div>
+
+            <div class="step-number">2</div>
+
+            <h3>Paste Link</h3>
+
+            <p>Paste it above and request available media.</p>
+
+        </div>
+
+        <div>
+
+            <div class="step-number">3</div>
+
+            <h3>Download</h3>
+
+            <p>Preview and save the available files.</p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="section info">
+
+    <h2>Downloader Features</h2>
+
+    <div class="feature-grid">
+
+        <div class="feature">✓ Available Reel Downloads</div>
+
+        <div class="feature">✓ Photo and Video Previews</div>
+
+        <div class="feature">✓ Carousel Media Support</div>
+
+        <div class="feature">✓ Multiple Media ZIP Downloads</div>
+
+        <div class="feature">✓ Mobile-Friendly Interface</div>
+
+        <div class="feature">✓ No Instagram Password Required</div>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <h2>Frequently Asked Questions</h2>
+
+    <details>
+
+        <summary>Is Insta Download Dr free?</summary>
+
+        <p>
+            Yes. The available media and image tools
+            can be used without a subscription.
+        </p>
+
+    </details>
+
+    <details>
+
+        <summary>Can I download multiple photos and videos?</summary>
+
+        <p>
+            Available carousel items can be downloaded
+            individually or together in a ZIP archive.
+            Some items may be unavailable.
+        </p>
+
+    </details>
+
+    <details>
+
+        <summary>Can I download private Instagram posts?</summary>
+
+        <p>
+            No. This service does not provide access
+            to private accounts or restricted media.
+        </p>
+
+    </details>
+
+    <details>
+
+        <summary>Why is an Instagram story unavailable?</summary>
+
+        <p>
+            Stories may expire or require authentication.
+            Instagram access restrictions may also
+            prevent downloads.
+        </p>
+
+    </details>
+
+    <details>
+
+        <summary>Will image quality be reduced?</summary>
+
+        <p>
+            The downloader attempts to preserve the
+            available source image without recompression.
+            Instagram may already have compressed it.
+        </p>
+
+    </details>
+
+    <details>
+
+        <summary>How long are download links available?</summary>
+
+        <p>
+            Download links are intended to remain
+            available for up to 10 minutes.
+            Server restarts may remove files earlier.
+        </p>
+
+    </details>
+
+    <details>
+
+        <summary>Is downloading Instagram content allowed?</summary>
+
+        <p>
+            Only download content you own or have
+            permission to download, and respect copyright,
+            privacy and applicable platform terms.
+        </p>
+
+    </details>
+
+</section>
+
+</main>
+
+<footer>
+
+    <h2>Insta Download Dr</h2>
+
+    <p>Free Instagram Media and Image Tools</p>
+
+    <nav class="footer-links" aria-label="Footer navigation">
+
+        <a href="/">Home</a>
+        <a href="/about">About Us</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/contact">Contact Us</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/dmca">Copyright Policy</a>
+
+    </nav>
+
     <p>© 2026 Insta Download Dr</p>
+
     <p>Not affiliated with Instagram or Meta.</p>
-    <p>Only download content you own or have permission to download.</p>
+
+    <p>Respect copyright and content ownership.</p>
 
 </footer>
 
-
 <script>
 
+"use strict";
+
+const urlInput = document.getElementById("url");
+const statusBox = document.getElementById("status");
+const results = document.getElementById("results");
+const downloadAll = document.getElementById("downloadAll");
+const expiryBox = document.getElementById("expiry");
+const button = document.getElementById("downloadButton");
+const permission = document.getElementById("permission");
+
 let selectedType = "Reel";
+let activeController = null;
+let requestVersion = 0;
+let expiryTimer = null;
 
-function selectType(type, button) {
 
-    selectedType = type;
+// TAB SELECTION
 
-    document.querySelectorAll(".tab").forEach(tab => {
-        tab.classList.remove("active");
+document.querySelectorAll(".tab").forEach(tab => {
+
+    tab.addEventListener("click", () => {
+
+        selectedType = tab.dataset.type;
+
+        document.querySelectorAll(".tab").forEach(item => {
+
+            item.classList.remove("active");
+            item.setAttribute("aria-pressed", "false");
+
+        });
+
+        tab.classList.add("active");
+        tab.setAttribute("aria-pressed", "true");
+
+        const placeholders = {
+            Reel: "Paste Instagram reel link",
+            Post: "Paste Instagram post link",
+            Story: "Paste Instagram story link"
+        };
+
+        urlInput.placeholder = placeholders[selectedType];
+
     });
 
-    button.classList.add("active");
+});
+
+
+// STATUS MESSAGE
+
+function setStatus(message, type) {
+
+    statusBox.textContent = message;
+    statusBox.className = "status-" + type;
+
 }
 
-async function pasteLink() {
+
+// RESET RESULTS
+
+function resetResults() {
+
+    results.replaceChildren();
+    downloadAll.replaceChildren();
+    expiryBox.textContent = "";
+
+    clearInterval(expiryTimer);
+    expiryTimer = null;
+
+}
+
+
+// PASTE BUTTON
+
+document.getElementById("pasteButton")
+.addEventListener("click", async () => {
 
     try {
 
-        document.getElementById("url").value =
-            await navigator.clipboard.readText();
+        const text = await navigator.clipboard.readText();
+
+        urlInput.value = text.trim().slice(0, 2048);
+        urlInput.focus();
 
     } catch {
 
-        alert("Please paste the link manually.");
+        setStatus(
+            "Please paste your Instagram link manually.",
+            "warning"
+        );
+
+        urlInput.focus();
 
     }
+
+});
+
+
+// CLEAR BUTTON
+
+document.getElementById("clearButton")
+.addEventListener("click", () => {
+
+    requestVersion++;
+
+    if (activeController) {
+
+        activeController.abort();
+        activeController = null;
+
+    }
+
+    urlInput.value = "";
+    permission.checked = false;
+
+    resetResults();
+
+    setStatus("", "loading");
+
+    button.disabled = false;
+    button.textContent = "Get Download Link";
+
+    urlInput.focus();
+
+});
+
+
+// VALIDATE MEDIA PATHS
+
+function safeMediaPath(value, route) {
+
+    if (typeof value !== "string") {
+        return null;
+    }
+
+    const pattern = new RegExp(
+        "^/" + route +
+        "/[a-f0-9]{32}(-[0-9]+)?" +
+        "\\.(jpg|jpeg|png|webp|mp4|webm|zip)$"
+    );
+
+    return pattern.test(value) ? value : null;
+
 }
+
+
+// DOWNLOAD LINK
 
 function createDownloadLink(url, label) {
 
+    const safeUrl = safeMediaPath(url, "media");
+
+    if (!safeUrl) {
+        return null;
+    }
+
     const link = document.createElement("a");
 
-    link.href = url;
+    link.href = safeUrl;
     link.className = "download-btn";
     link.textContent = label;
 
     return link;
+
 }
 
-async function getMedia() {
 
-    const url = document.getElementById("url").value.trim();
+// FILE EXPIRY TIMER
 
-    const status = document.getElementById("status");
-    const results = document.getElementById("results");
-    const downloadAll = document.getElementById("downloadAll");
-    const button = document.getElementById("downloadButton");
+function startExpiryTimer(seconds) {
 
-    results.replaceChildren();
-    downloadAll.replaceChildren();
+    const duration = Math.min(
+        600,
+        Math.max(0, Number(seconds) || 600)
+    );
+
+    const expiresAt = Date.now() + duration * 1000;
+
+    function update() {
+
+        const remaining = Math.max(
+            0,
+            Math.ceil((expiresAt - Date.now()) / 1000)
+        );
+
+        if (remaining === 0) {
+
+            resetResults();
+
+            setStatus(
+                "Download links expired. Please request them again.",
+                "warning"
+            );
+
+            return;
+
+        }
+
+        const minutes = Math.floor(remaining / 60);
+        const secs = String(remaining % 60).padStart(2, "0");
+
+        expiryBox.textContent =
+            "Estimated link expiry: " +
+            minutes + ":" + secs;
+
+    }
+
+    update();
+
+    expiryTimer = setInterval(update, 1000);
+
+}
+
+
+// DOWNLOAD FORM
+
+document.getElementById("downloadForm")
+.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (button.disabled) {
+        return;
+    }
+
+    const url = urlInput.value.trim();
+
+    resetResults();
 
     if (!url) {
 
-        status.textContent = "Please enter an Instagram link.";
-        status.style.color = "red";
+        setStatus(
+            "Please enter an Instagram link.",
+            "error"
+        );
+
+        urlInput.focus();
+
         return;
 
     }
 
-    button.disabled = true;
-    button.textContent = "Processing...";
+    if (!permission.checked) {
 
-    status.style.color = "#833ab4";
-    status.textContent = "Fetching media. Please wait...";
+        setStatus(
+            "Please confirm that you have permission to download this content.",
+            "warning"
+        );
+
+        permission.focus();
+
+        return;
+
+    }
+
+    const version = ++requestVersion;
+
+    const controller = new AbortController();
+
+    activeController = controller;
+
+    button.disabled = true;
+    button.replaceChildren();
+
+    const spinner = document.createElement("span");
+    spinner.className = "spinner";
+    spinner.setAttribute("aria-hidden", "true");
+
+    button.appendChild(spinner);
+    button.append(" Processing...");
+
+    setStatus(
+        "Fetching available media. Please wait...",
+        "loading"
+    );
+
+    const timeout = setTimeout(() => {
+
+        controller.abort();
+
+    }, 180000);
 
     try {
 
@@ -430,6 +1247,8 @@ async function getMedia() {
                 "Content-Type": "application/json"
             },
 
+            signal: controller.signal,
+
             body: JSON.stringify({
                 url: url,
                 type: selectedType
@@ -437,7 +1256,23 @@ async function getMedia() {
 
         });
 
-        const data = await response.json();
+        let data;
+
+        try {
+
+            data = await response.json();
+
+        } catch {
+
+            throw new Error(
+                "Server temporarily unavailable. Please try again."
+            );
+
+        }
+
+        if (version !== requestVersion) {
+            return;
+        }
 
         if (!response.ok || data.error) {
 
@@ -447,90 +1282,162 @@ async function getMedia() {
 
         }
 
-        status.style.color = "green";
-
-        status.textContent =
-            (data.count || 1) + " media file(s) ready!";
+        let displayed = 0;
 
         if (Array.isArray(data.items)) {
 
             data.items.forEach((item, index) => {
 
+                const downloadLink = createDownloadLink(
+                    item.download_url,
+                    "Download"
+                );
+
+                if (!downloadLink) {
+                    return;
+                }
+
                 const card = document.createElement("div");
                 card.className = "media-card";
 
-                if (item.type === "photo") {
+                const previewUrl = safeMediaPath(
+                    item.preview_url,
+                    "preview"
+                );
+
+                if (previewUrl && item.type === "photo") {
 
                     const img = document.createElement("img");
 
-                    img.src = item.preview_url;
-                    img.alt = "Instagram Photo " + (index + 1);
+                    img.src = previewUrl;
+                    img.alt = "Instagram photo " + (index + 1);
                     img.loading = "lazy";
 
+                    img.addEventListener("error", () => {
+                        img.remove();
+                    });
+
                     card.appendChild(img);
+
+                }
+
+                if (previewUrl && item.type === "video") {
+
+                    const video = document.createElement("video");
+
+                    video.src = previewUrl;
+                    video.controls = true;
+                    video.playsInline = true;
+                    video.preload = "none";
+
+                    video.addEventListener("error", () => {
+                        video.remove();
+                    });
+
+                    card.appendChild(video);
 
                 }
 
                 const title = document.createElement("p");
 
                 title.textContent =
-                    item.type === "photo"
-                    ? "Photo " + (index + 1)
-                    : "Video " + (index + 1);
+                    (item.type === "photo" ? "Photo " : "Video ")
+                    + (index + 1);
 
                 card.appendChild(title);
-
-                card.appendChild(
-                    createDownloadLink(
-                        item.download_url,
-                        "Download"
-                    )
-                );
+                card.appendChild(downloadLink);
 
                 results.appendChild(card);
+
+                displayed++;
 
             });
 
         }
 
-        if (data.download_url &&
-            (data.count > 1 || !data.items || !data.items.length)) {
+        if (data.count > 1 || displayed === 0) {
 
-            downloadAll.appendChild(
-
-                createDownloadLink(
-                    data.download_url,
-                    data.count > 1
-                    ? "Download All Photos (ZIP)"
+            const allLink = createDownloadLink(
+                data.download_url,
+                data.count > 1
+                    ? "Download All Media (ZIP)"
                     : "Download Media"
-                )
+            );
 
+            if (allLink) {
+
+                downloadAll.appendChild(allLink);
+
+            }
+
+        }
+
+        if (!displayed && !downloadAll.children.length) {
+
+            throw new Error(
+                "No valid download links were returned."
             );
 
         }
 
+        if (data.partial) {
+
+            setStatus(
+                displayed + " media file(s) ready. " +
+                "Some items could not be downloaded.",
+                "warning"
+            );
+
+        } else {
+
+            setStatus(
+                (displayed || 1) + " media file(s) ready!",
+                "success"
+            );
+
+        }
+
+        startExpiryTimer(data.expires_in || 600);
+
     } catch (error) {
 
-        status.style.color = "red";
-        status.textContent = error.message;
+        if (version !== requestVersion) {
+            return;
+        }
+
+        resetResults();
+
+        setStatus(
+
+            error.name === "AbortError"
+
+                ? "Request timed out. Please try again."
+
+                : error.message || "Download failed.",
+
+            "error"
+
+        );
 
     } finally {
 
-        button.disabled = false;
-        button.textContent = "Get Download Link";
+        clearTimeout(timeout);
+
+        if (version === requestVersion) {
+
+            activeController = null;
+
+            button.disabled = false;
+
+            button.textContent = "Get Download Link";
+
+        }
 
     }
 
-}
+});
 
-    function clearLink() {
-    document.getElementById("url").value = "";
-    document.getElementById("status").textContent = "";
-    document.getElementById("results").replaceChildren();
-    document.getElementById("downloadAll").replaceChildren();
-    document.getElementById("url").focus();
-}
-    
 </script>
+
 </body>
 </html>
