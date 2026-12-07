@@ -1,9 +1,44 @@
+
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+    <!-- Homepage -->
 
     <url>
         <loc>https://instadownload-dr.onrender.com/</loc>
     </url>
+
+    <!-- Instagram Tools -->
+
+    <url>
+        <loc>https://instadownload-dr.onrender.com/instagram-reels-downloader</loc>
+    </url>
+
+    <url>
+        <loc>https://instadownload-dr.onrender.com/instagram-photo-downloader</loc>
+    </url>
+
+    <url>
+        <loc>https://instadownload-dr.onrender.com/instagram-video-downloader</loc>
+    </url>
+
+    <url>
+        <loc>https://instadownload-dr.onrender.com/instagram-story-downloader</loc>
+    </url>
+
+    <url>
+        <loc>https://instadownload-dr.onrender.com/instagram-highlights-downloader</loc>
+    </url>
+
+    <url>
+        <loc>https://instadownload-dr.onrender.com/instagram-audio-downloader</loc>
+    </url>
+
+    <url>
+        <loc>https://instadownload-dr.onrender.com/instagram-carousel-downloader</loc>
+    </url>
+
+    <!-- Image Tools -->
 
     <url>
         <loc>https://instadownload-dr.onrender.com/image-compressor</loc>
@@ -13,16 +48,18 @@
         <loc>https://instadownload-dr.onrender.com/image-resizer</loc>
     </url>
 
+    <!-- Information and Legal Pages -->
+
     <url>
         <loc>https://instadownload-dr.onrender.com/about</loc>
     </url>
 
     <url>
-        <loc>https://instadownload-dr.onrender.com/privacy</loc>
+        <loc>https://instadownload-dr.onrender.com/contact</loc>
     </url>
 
     <url>
-        <loc>https://instadownload-dr.onrender.com/contact</loc>
+        <loc>https://instadownload-dr.onrender.com/privacy</loc>
     </url>
 
     <url>
