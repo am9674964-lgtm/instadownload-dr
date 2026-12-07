@@ -1,0 +1,1129 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ tool.title }}{% endblock %}
+
+{% block description %}{{ tool.description }}{% endblock %}
+
+{% block canonical %}https://instadownload-dr.onrender.com{{ tool.path }}{% endblock %}
+
+{% block structured_data %}
+
+<script type="application/ld+json">
+{{ {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": tool.heading,
+    "url": "https://instadownload-dr.onrender.com" ~ tool.path,
+    "description": tool.description,
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+    }
+} | tojson }}
+</script>
+
+<script type="application/ld+json">
+{{ {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://instadownload-dr.onrender.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": tool.heading,
+            "item": "https://instadownload-dr.onrender.com" ~ tool.path
+        }
+    ]
+} | tojson }}
+</script>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- BREADCRUMBS -->
+
+<div class="container">
+
+    <nav class="breadcrumbs"
+         aria-label="Breadcrumb">
+
+        <a href="/">Home</a>
+
+        <span aria-hidden="true">/</span>
+
+        <span aria-current="page">
+            {{ tool.heading }}
+        </span>
+
+    </nav>
+
+</div>
+
+
+<!-- HERO SECTION -->
+
+<section class="hero">
+
+    <h1 class="gradient-text">
+        {{ tool.heading }}
+    </h1>
+
+    <p>
+        {{ tool.subtitle }}
+    </p>
+
+</section>
+
+
+<!-- MAIN DOWNLOADER -->
+
+<div class="container">
+
+    <section class="downloader-card"
+             aria-label="Instagram media downloader">
+
+        <!-- TOOL NAVIGATION -->
+
+        {% set downloader_tools = [
+
+            (
+                "/instagram-reels-downloader",
+                "Reels"
+            ),
+
+            (
+                "/instagram-photo-downloader",
+                "Photos"
+            ),
+
+            (
+                "/instagram-video-downloader",
+                "Videos"
+            ),
+
+            (
+                "/instagram-story-downloader",
+                "Stories"
+            ),
+
+            (
+                "/instagram-highlights-downloader",
+                "Highlights"
+            ),
+
+            (
+                "/instagram-audio-downloader",
+                "Audio"
+            ),
+
+            (
+                "/instagram-carousel-downloader",
+                "Carousel"
+            )
+
+        ] %}
+
+        <nav class="tool-tabs"
+             aria-label="Instagram download tools"
+             style="grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));">
+
+            {% for path, label in downloader_tools %}
+
+                <a href="{{ path }}"
+                   class="tab{% if tool.path == path %} active{% endif %}"
+                   {% if tool.path == path %}
+                   aria-current="page"
+                   {% endif %}>
+
+                    {{ label }}
+
+                </a>
+
+            {% endfor %}
+
+        </nav>
+
+
+        <!-- DOWNLOAD FORM -->
+
+        <form id="downloadForm"
+              data-default-type="{{ tool.type }}"
+              novalidate>
+
+            <div class="form-group">
+
+                <label for="instagramUrl"
+                       class="form-label">
+
+                    Instagram Media Link
+
+                </label>
+
+                <div class="url-input-group">
+
+                    <input type="url"
+                           id="instagramUrl"
+                           name="instagram_url"
+                           placeholder="{{ tool.placeholder }}"
+                           maxlength="2048"
+                           autocomplete="off"
+                           autocapitalize="none"
+                           spellcheck="false"
+                           aria-describedby="urlHelp"
+                           required>
+
+                    <button type="button"
+                            id="pasteBtn"
+                            class="paste-btn">
+
+                        Paste
+
+                    </button>
+
+                    <button type="button"
+                            id="clearBtn"
+                            class="clear-btn">
+
+                        Clear
+
+                    </button>
+
+                </div>
+
+                <p id="urlHelp"
+                   class="help-text">
+
+                    Paste a supported Instagram media link.
+
+                    Private or restricted content is not supported.
+
+                </p>
+
+            </div>
+
+
+            <!-- AUDIO DOWNLOAD OPTIONS -->
+
+            <section class="audio-options">
+
+                <h3>Audio Download Options</h3>
+
+                <label class="check-row">
+
+                    <input type="checkbox"
+                           id="includeAudio"
+                           checked
+                           {% if tool.type == "Audio" %}
+                           disabled
+                           {% endif %}>
+
+                    <span>
+
+                        {% if tool.type == "Audio" %}
+
+                            Extract available audio only
+
+                        {% else %}
+
+                            Include separate audio download
+                            when available
+
+                        {% endif %}
+
+                    </span>
+
+                </label>
+
+                <div id="audioSettings">
+
+                    <div class="settings-grid">
+
+                        <div class="form-group">
+
+                            <label for="audioFormat">
+                                Audio Format
+                            </label>
+
+                            <select id="audioFormat">
+
+                                <option value="mp3" selected>
+                                    MP3
+                                </option>
+
+                                <option value="m4a">
+                                    M4A (AAC)
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="audioQuality">
+                                MP3 Quality
+                            </label>
+
+                            <select id="audioQuality">
+
+                                <option value="128">
+                                    128 kbps
+                                </option>
+
+                                <option value="192" selected>
+                                    192 kbps
+                                </option>
+
+                                <option value="320">
+                                    320 kbps
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <p class="audio-note">
+
+                        Audio is available only when a
+                        supported audio stream exists.
+
+                        Higher output bitrate does not
+                        restore lost source quality.
+
+                        M4A uses AAC conversion.
+
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- PERMISSION CONFIRMATION -->
+
+            <div class="permission-box">
+
+                <label for="permissionConfirmed">
+
+                    <input type="checkbox"
+                           id="permissionConfirmed"
+                           required>
+
+                    <span>
+
+                        I confirm that I own this content
+                        or have permission or another lawful
+                        right to download it.
+
+                    </span>
+
+                </label>
+
+            </div>
+
+
+            <!-- MAIN DOWNLOAD BUTTON -->
+
+            <button type="submit"
+                    id="downloadBtn"
+                    class="main-btn">
+
+                {% if tool.type == "Audio" %}
+
+                    Download Audio
+
+                {% else %}
+
+                    Download Media
+
+                {% endif %}
+
+            </button>
+
+
+            <!-- LOADING ANIMATION -->
+
+            <div id="loadingBox"
+                 class="loading-box"
+                 hidden>
+
+                <div class="progress-track progress-indeterminate"
+                     role="progressbar"
+                     aria-label="Processing media">
+
+                    <div class="progress-fill"></div>
+
+                </div>
+
+                <p class="muted">
+
+                    Processing your media.
+                    This may take a moment.
+
+                </p>
+
+            </div>
+
+
+            <!-- STATUS MESSAGE -->
+
+            <div id="status"
+                 class="status"
+                 role="status"
+                 aria-live="polite"
+                 aria-atomic="true"
+                 hidden>
+
+            </div>
+
+        </form>
+
+
+        <!-- DOWNLOAD RESULTS -->
+
+        <section id="results"
+                 class="result-section"
+                 aria-label="Download results"
+                 hidden>
+
+        </section>
+
+
+        <!-- DOWNLOAD EXPIRY -->
+
+        <p id="expiryNote"
+           class="expiry-note"
+           hidden>
+
+        </p>
+
+
+        <noscript>
+
+            <p class="alert-warning">
+
+                JavaScript is required to use
+                this downloader.
+
+                Please enable JavaScript in your browser.
+
+            </p>
+
+        </noscript>
+
+    </section>
+
+</div>
+
+
+<!-- FEATURES -->
+
+<section class="container section">
+
+    <h2 class="section-title">
+
+        Features of {{ tool.heading }}
+
+    </h2>
+
+    <div class="features-grid">
+
+        <article class="feature-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ↓
+
+            </div>
+
+            <h3>Easy Downloads</h3>
+
+            <p>
+
+                Paste a supported Instagram link
+                and access available downloadable media.
+
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ♫
+
+            </div>
+
+            <h3>Audio Options</h3>
+
+            <p>
+
+                Extract available audio in MP3
+                or M4A format when supported.
+
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ▣
+
+            </div>
+
+            <h3>Multiple Media Files</h3>
+
+            <p>
+
+                Download individual available files
+                or ZIP archives when provided.
+
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ✓
+
+            </div>
+
+            <h3>No Instagram Password</h3>
+
+            <p>
+
+                Our downloader does not ask for
+                your Instagram account password.
+
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ◉
+
+            </div>
+
+            <h3>Media Preview</h3>
+
+            <p>
+
+                Preview supported photos,
+                videos and audio before downloading.
+
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ▯
+
+            </div>
+
+            <h3>Mobile Friendly</h3>
+
+            <p>
+
+                Use the downloader through supported
+                mobile and desktop web browsers.
+
+            </p>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- HOW TO USE -->
+
+<section class="container section">
+
+    <h2 class="section-title">
+
+        How to Use {{ tool.heading }}
+
+    </h2>
+
+    <div class="steps-grid">
+
+        <article class="step-card">
+
+            <div class="step-number">1</div>
+
+            <h3>Copy Instagram Link</h3>
+
+            <p>
+
+                Open the content you have permission
+                to download and copy its share link.
+
+            </p>
+
+        </article>
+
+
+        <article class="step-card">
+
+            <div class="step-number">2</div>
+
+            <h3>Paste the Link</h3>
+
+            <p>
+
+                Paste the link into the downloader.
+
+                Choose your audio settings if needed
+                and confirm your download permission.
+
+            </p>
+
+        </article>
+
+
+        <article class="step-card">
+
+            <div class="step-number">3</div>
+
+            <h3>Download Available Files</h3>
+
+            <p>
+
+                Select Download and wait for processing.
+
+                Save the available media or audio files.
+
+            </p>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- UNIQUE SEO CONTENT -->
+
+<section class="container">
+
+    <article class="seo-content">
+
+        <h2>
+
+            About {{ tool.heading }}
+
+        </h2>
+
+        {% for paragraph in tool.intro %}
+
+            <p>{{ paragraph }}</p>
+
+        {% endfor %}
+
+
+        {% for section in tool.sections %}
+
+            <h3>{{ section.heading }}</h3>
+
+            {% for paragraph in section.paragraphs %}
+
+                <p>{{ paragraph }}</p>
+
+            {% endfor %}
+
+        {% endfor %}
+
+    </article>
+
+</section>
+
+
+<!-- SUPPORTED MEDIA -->
+
+<section class="container">
+
+    <article class="content-section">
+
+        <h2>Supported Download Formats</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">Media Type</th>
+
+                        <th scope="col">Possible Formats</th>
+
+                        <th scope="col">Availability</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td>Video</td>
+
+                        <td>MP4, WebM</td>
+
+                        <td>Depends on source</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Photo</td>
+
+                        <td>JPG, PNG, WebP</td>
+
+                        <td>Depends on source</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Audio</td>
+
+                        <td>MP3, M4A</td>
+
+                        <td>When audio is available</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Multiple Files</td>
+
+                        <td>ZIP</td>
+
+                        <td>When archive is available</td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p>
+
+            Available formats and media quality depend
+            on the original source, extraction support
+            and server processing limits.
+
+        </p>
+
+    </article>
+
+</section>
+
+
+<!-- RESPONSIBLE USE -->
+
+<section class="container">
+
+    <article class="content-section">
+
+        <h2>Important Download Information</h2>
+
+        <ul>
+
+            <li>
+
+                Download only media you own or have
+                permission or another lawful right
+                to download.
+
+            </li>
+
+            <li>
+
+                Private accounts and restricted
+                content are not supported.
+
+            </li>
+
+            <li>
+
+                Some publicly accessible Instagram
+                content may still be unavailable.
+
+            </li>
+
+            <li>
+
+                Ordinary photos may not contain
+                downloadable audio.
+
+            </li>
+
+            <li>
+
+                Temporary download links expire
+                after a limited period.
+
+            </li>
+
+            <li>
+
+                Instagram access restrictions and
+                technical changes may affect downloads.
+
+            </li>
+
+        </ul>
+
+        <p>
+
+            Read our
+
+            <a href="/terms">Terms and Conditions</a>,
+
+            <a href="/privacy">Privacy Policy</a>
+
+            and
+
+            <a href="/dmca">Copyright Policy</a>.
+
+        </p>
+
+    </article>
+
+</section>
+
+
+<!-- FAQ SECTION -->
+
+<section class="container section">
+
+    <div class="faq-section">
+
+        <h2 class="section-title">
+
+            Frequently Asked Questions
+
+        </h2>
+
+        {% for faq in tool.faqs %}
+
+            <details class="faq-item">
+
+                <summary>
+
+                    {{ faq.question }}
+
+                </summary>
+
+                <p class="faq-answer">
+
+                    {{ faq.answer }}
+
+                </p>
+
+            </details>
+
+        {% endfor %}
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Do I need to enter my Instagram password?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                No. Insta Download Dr does not ask
+                for your Instagram password.
+
+                Some media may be unavailable without
+                authorized access.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Can I download private Instagram content?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                No. This service does not attempt to
+                bypass private-account restrictions
+                or other access controls.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Can I download audio separately?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                Yes, when a supported audio stream
+                is available and audio conversion
+                succeeds.
+
+                MP3 and M4A options are provided.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Why is my Instagram download not working?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                The content may be unavailable,
+                restricted, deleted, unsupported
+                or temporarily inaccessible.
+
+                Server processing limits may also
+                affect download availability.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Is Insta Download Dr affiliated with Instagram?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                No. Insta Download Dr is an
+                independent website and is not
+                affiliated with Instagram or Meta.
+
+            </p>
+
+        </details>
+
+    </div>
+
+</section>
+
+
+<!-- RELATED INSTAGRAM TOOLS -->
+
+<section class="container section">
+
+    <h2 class="section-title">
+
+        Explore More Instagram Tools
+
+    </h2>
+
+    <div class="tools-grid">
+
+        {% set related_tools = [
+
+            (
+                "/instagram-reels-downloader",
+                "Instagram Reels Downloader",
+                "Download available Instagram Reel media."
+            ),
+
+            (
+                "/instagram-photo-downloader",
+                "Instagram Photo Downloader",
+                "Save available Instagram photos."
+            ),
+
+            (
+                "/instagram-video-downloader",
+                "Instagram Video Downloader",
+                "Download supported Instagram videos."
+            ),
+
+            (
+                "/instagram-story-downloader",
+                "Instagram Story Downloader",
+                "Access available and supported Story media."
+            ),
+
+            (
+                "/instagram-highlights-downloader",
+                "Instagram Highlights Downloader",
+                "Download supported Highlight media when available."
+            ),
+
+            (
+                "/instagram-audio-downloader",
+                "Instagram Audio Downloader",
+                "Extract available audio in MP3 or M4A."
+            ),
+
+            (
+                "/instagram-carousel-downloader",
+                "Instagram Carousel Downloader",
+                "Save available media from multiple-item posts."
+            )
+
+        ] %}
+
+
+        {% for path, name, description in related_tools %}
+
+            {% if path != tool.path %}
+
+                <a href="{{ path }}"
+                   class="tool-card">
+
+                    <h3>{{ name }}</h3>
+
+                    <p>{{ description }}</p>
+
+                </a>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- RELATED IMAGE TOOLS -->
+
+<section class="container section">
+
+    <h2 class="section-title">
+
+        Free Online Image Tools
+
+    </h2>
+
+    <div class="tools-grid">
+
+        <a href="/image-compressor"
+           class="tool-card">
+
+            <h3>Image Compressor</h3>
+
+            <p>
+
+                Reduce image file size with
+                adjustable compression settings.
+
+            </p>
+
+        </a>
+
+
+        <a href="/image-resizer"
+           class="tool-card">
+
+            <h3>Image Resizer</h3>
+
+            <p>
+
+                Resize images using custom
+                dimensions and social media presets.
+
+            </p>
+
+        </a>
+
+
+        <a href="/"
+           class="tool-card">
+
+            <h3>All Online Tools</h3>
+
+            <p>
+
+                Explore all available tools
+                on Insta Download Dr.
+
+            </p>
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='downloader.js') }}"
+        defer>
+</script>
+
+{% endblock %}
