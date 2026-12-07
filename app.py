@@ -1,10 +1,11 @@
-
 import os
 import re
 import uuid
 import time
+import shutil
 import zipfile
 import threading
+import subprocess
 import warnings
 import instaloader
 
@@ -18,7 +19,6 @@ from urllib.request import (
 )
 
 from PIL import Image
-
 from flask import (
     Flask,
     request,
@@ -32,21 +32,16 @@ from yt_dlp import YoutubeDL
 
 
 app = Flask(__name__)
-
 app.config["MAX_CONTENT_LENGTH"] = 16384
 
 # ==========================================
 # CONFIGURATION
 # ==========================================
 
-DOWNLOADS = Path(__file__).resolve().parent / "downloads"
-DOWNLOADS.mkdir(exist_ok=True)
+ROOT = Path(__file__).resolve().parent
 
-ALLOWED_HOSTS = {
-    "instagram.com",
-    "www.instagram.com",
-    "m.instagram.com"
-}
+DOWNLOADS = ROOT / "downloads"
+DOWNLOADS.mkdir(exist_ok=True)
 
 IMAGE_EXTENSIONS = {
     ".jpg", ".jpeg", ".png", ".webp"
@@ -56,13 +51,27 @@ VIDEO_EXTENSIONS = {
     ".mp4", ".webm"
 }
 
+AUDIO_EXTENSIONS = {
+    ".mp3", ".m4a"
+}
+
+ALLOWED_HOSTS = {
+    "instagram.com",
+    "www.instagram.com",
+    "m.instagram.com"
+}
+
 MAX_IMAGE_SIZE = 25 * 1024 * 1024
 MAX_VIDEO_SIZE = 100 * 1024 * 1024
+MAX_AUDIO_SIZE = 30 * 1024 * 1024
 MAX_JOB_SIZE = 150 * 1024 * 1024
-MAX_STORAGE_SIZE = 500 * 1024 * 1024
+MAX_STORAGE_SIZE = 600 * 1024 * 1024
 
-FILE_EXPIRY = 600
 MAX_ITEMS = 20
+FILE_EXPIRY = 600
+
+RATE_LIMIT = 6
+RATE_WINDOW = 60
 
 Image.MAX_IMAGE_PIXELS = 25000000
 
@@ -71,14 +80,41 @@ download_slots = threading.BoundedSemaphore(1)
 active_jobs = set()
 active_lock = threading.Lock()
 
-rate_lock = threading.Lock()
 rate_records = {}
-
-RATE_LIMIT = 6
-RATE_WINDOW = 60
+rate_lock = threading.Lock()
 
 cleanup_lock = threading.Lock()
 cleanup_started = False
+
+
+# ==========================================
+# FFMPEG CONFIGURATION
+# ==========================================
+
+def find_ffmpeg():
+
+    configured = os.environ.get("FFMPEG_PATH")
+
+    if configured and Path(configured).is_file():
+        return configured
+
+    system_ffmpeg = shutil.which("ffmpeg")
+
+    if system_ffmpeg:
+        return system_ffmpeg
+
+    try:
+
+        import imageio_ffmpeg
+
+        return imageio_ffmpeg.get_ffmpeg_exe()
+
+    except Exception:
+
+        return None
+
+
+FFMPEG = find_ffmpeg()
 
 
 # ==========================================
@@ -99,6 +135,7 @@ def security_headers(response):
     if request.path.startswith(
         ("/api/", "/media/", "/preview/")
     ):
+
         response.headers["Cache-Control"] = "no-store"
 
         response.headers["X-Robots-Tag"] = (
@@ -109,12 +146,10 @@ def security_headers(response):
 
 
 # ==========================================
-# RATE LIMITING
+# RATE LIMIT
 # ==========================================
 
 def rate_allowed():
-
-    # Do not trust arbitrary forwarded IP headers.
 
     ip = request.remote_addr or "unknown"
 
@@ -127,14 +162,17 @@ def rate_allowed():
             history = rate_records[key]
 
             while history and now - history[0] >= RATE_WINDOW:
+
                 history.popleft()
 
             if not history:
+
                 del rate_records[key]
 
         if ip not in rate_records:
 
             if len(rate_records) >= 5000:
+
                 return False
 
             rate_records[ip] = deque()
@@ -142,6 +180,7 @@ def rate_allowed():
         history = rate_records[ip]
 
         if len(history) >= RATE_LIMIT:
+
             return False
 
         history.append(now)
@@ -150,8 +189,61 @@ def rate_allowed():
 
 
 # ==========================================
-# TEMPORARY FILE CLEANUP
+# STORAGE MANAGEMENT
 # ==========================================
+
+def storage_size():
+
+    total = 0
+
+    for path in DOWNLOADS.iterdir():
+
+        try:
+
+            if path.is_file():
+
+                total += path.stat().st_size
+
+        except OSError:
+
+            pass
+
+    return total
+
+
+def job_size(job_id):
+
+    total = 0
+
+    for path in DOWNLOADS.glob(job_id + "*"):
+
+        try:
+
+            if path.is_file():
+
+                total += path.stat().st_size
+
+        except OSError:
+
+            pass
+
+    return total
+
+
+def remove_job(job_id):
+
+    for path in DOWNLOADS.glob(job_id + "*"):
+
+        try:
+
+            if path.is_file():
+
+                path.unlink(missing_ok=True)
+
+        except OSError:
+
+            pass
+
 
 def cleanup_files():
 
@@ -159,23 +251,27 @@ def cleanup_files():
 
     with active_lock:
 
-        for file in DOWNLOADS.iterdir():
+        for path in DOWNLOADS.iterdir():
 
             try:
 
-                if not file.is_file():
+                if not path.is_file():
+
                     continue
 
                 if any(
-                    file.name.startswith(job)
+                    path.name.startswith(job)
                     for job in active_jobs
                 ):
+
                     continue
 
-                if now - file.stat().st_mtime > FILE_EXPIRY:
-                    file.unlink(missing_ok=True)
+                if now - path.stat().st_mtime > FILE_EXPIRY:
+
+                    path.unlink(missing_ok=True)
 
             except OSError:
+
                 pass
 
 
@@ -184,21 +280,25 @@ def cleanup_worker():
     while True:
 
         try:
+
             cleanup_files()
 
         except Exception:
+
             app.logger.exception("Cleanup failed")
 
         time.sleep(60)
 
 
-def start_cleanup():
+@app.before_request
+def initialize_cleanup():
 
     global cleanup_started
 
     with cleanup_lock:
 
         if cleanup_started:
+
             return
 
         thread = threading.Thread(
@@ -211,42 +311,6 @@ def start_cleanup():
         cleanup_started = True
 
 
-@app.before_request
-def initialize_cleanup():
-
-    start_cleanup()
-
-
-def storage_size():
-
-    total = 0
-
-    for file in DOWNLOADS.iterdir():
-
-        try:
-
-            if file.is_file():
-                total += file.stat().st_size
-
-        except OSError:
-            pass
-
-    return total
-
-
-def remove_job(job_id):
-
-    for file in DOWNLOADS.glob(job_id + "*"):
-
-        try:
-
-            if file.is_file():
-                file.unlink(missing_ok=True)
-
-        except OSError:
-            pass
-
-
 # ==========================================
 # INSTAGRAM URL VALIDATION
 # ==========================================
@@ -254,41 +318,33 @@ def remove_job(job_id):
 def validate_instagram_url(raw_url):
 
     if not isinstance(raw_url, str):
+
         raise ValueError("Invalid Instagram link.")
 
     raw_url = raw_url.strip()
 
     if not raw_url or len(raw_url) > 2048:
+
         raise ValueError("Invalid Instagram link.")
 
-    match = re.search(
-        r"(?:https?://)?(?:www\.|m\.)?"
-        r"instagram\.com/[^\s<>\"']+",
-        raw_url,
-        re.IGNORECASE
-    )
-
-    if not match:
-        raise ValueError(
-            "Please paste a valid Instagram link."
-        )
-
-    url = match.group(0)
-
-    if not url.lower().startswith(
+    if not raw_url.lower().startswith(
         ("http://", "https://")
     ):
-        url = "https://" + url
 
-    parsed = urlparse(url)
+        raw_url = "https://" + raw_url
+
+    parsed = urlparse(raw_url)
 
     if parsed.hostname not in ALLOWED_HOSTS:
+
         raise ValueError("Invalid Instagram domain.")
 
     if parsed.username or parsed.password:
+
         raise ValueError("Invalid Instagram link.")
 
-    if parsed.port not in (None, 443, 80):
+    if parsed.port not in (None, 80, 443):
+
         raise ValueError("Invalid Instagram port.")
 
     path = parsed.path
@@ -305,9 +361,27 @@ def validate_instagram_url(raw_url):
         path
     )
 
-    if not post_match and not story_match:
+    highlight_match = re.fullmatch(
+        r"/stories/highlights/"
+        r"([0-9]{1,30})/?",
+        path
+    )
+
+    audio_match = re.fullmatch(
+        r"/reels/audio/"
+        r"([0-9]{1,30})/?",
+        path
+    )
+
+    if not any((
+        post_match,
+        story_match,
+        highlight_match,
+        audio_match
+    )):
+
         raise ValueError(
-            "Please use a direct Post, Reel or Story link."
+            "Please enter a valid Instagram media link."
         )
 
     if post_match and post_match.group(1) == "reels":
@@ -328,18 +402,22 @@ def validate_cdn_url(url):
     host = (parsed.hostname or "").lower()
 
     if parsed.scheme != "https":
+
         raise ValueError("Invalid media protocol.")
 
     if parsed.username or parsed.password:
+
         raise ValueError("Invalid media URL.")
 
     if parsed.port not in (None, 443):
+
         raise ValueError("Invalid media port.")
 
     if not (
         host.endswith(".cdninstagram.com")
         or host.endswith(".fbcdn.net")
     ):
+
         raise ValueError("Invalid media host.")
 
 
@@ -367,17 +445,24 @@ class SafeRedirectHandler(HTTPRedirectHandler):
         )
 
 
-cdn_opener = build_opener(SafeRedirectHandler())
+cdn_opener = build_opener(
+    SafeRedirectHandler()
+)
 
 
 def download_cdn_file(
     url,
     path,
     max_size,
-    expected_type
+    expected_type,
+    deadline
 ):
 
     validate_cdn_url(url)
+
+    if max_size <= 0:
+
+        raise ValueError("Download size limit reached.")
 
     req = Request(
         url,
@@ -389,11 +474,12 @@ def download_cdn_file(
 
     total = 0
 
-    deadline = time.monotonic() + 45
-
     try:
 
-        with cdn_opener.open(req, timeout=15) as response:
+        with cdn_opener.open(
+            req,
+            timeout=15
+        ) as response:
 
             validate_cdn_url(response.geturl())
 
@@ -402,34 +488,37 @@ def download_cdn_file(
             ).lower()
 
             if not content_type.startswith(expected_type):
+
                 raise ValueError("Invalid media content.")
 
-            content_length = response.headers.get(
+            length = response.headers.get(
                 "Content-Length"
             )
 
-            if content_length:
+            if length and int(length) > max_size:
 
-                if int(content_length) > max_size:
-                    raise ValueError("Media is too large.")
+                raise ValueError("Media is too large.")
 
             with path.open("wb") as output:
 
                 while True:
 
                     if time.monotonic() > deadline:
+
                         raise TimeoutError(
-                            "Media download timed out."
+                            "Download timed out."
                         )
 
                     chunk = response.read(65536)
 
                     if not chunk:
+
                         break
 
                     total += len(chunk)
 
                     if total > max_size:
+
                         raise ValueError(
                             "Media is too large."
                         )
@@ -437,6 +526,7 @@ def download_cdn_file(
                     output.write(chunk)
 
         if total == 0:
+
             raise ValueError("Empty media file.")
 
         return path
@@ -449,18 +539,24 @@ def download_cdn_file(
 
 
 # ==========================================
-# ORIGINAL QUALITY PHOTO DOWNLOAD
+# ORIGINAL PHOTO DOWNLOAD
 # ==========================================
 
-def save_photo(url, base_path, max_size):
+def save_photo(
+    url,
+    base_path,
+    remaining,
+    deadline
+):
 
     temporary = base_path.with_suffix(".tmp")
 
     download_cdn_file(
         url,
         temporary,
-        min(MAX_IMAGE_SIZE, max_size),
-        "image/"
+        min(MAX_IMAGE_SIZE, remaining),
+        "image/",
+        deadline
     )
 
     try:
@@ -483,11 +579,13 @@ def save_photo(url, base_path, max_size):
                 extension = formats.get(image.format)
 
                 if not extension:
+
                     raise ValueError(
                         "Unsupported image format."
                     )
 
                 if image.width * image.height > 25000000:
+
                     raise ValueError(
                         "Image dimensions are too large."
                     )
@@ -495,6 +593,7 @@ def save_photo(url, base_path, max_size):
                 image.verify()
 
             with Image.open(temporary) as image:
+
                 image.load()
 
         final_path = base_path.with_suffix(extension)
@@ -511,18 +610,24 @@ def save_photo(url, base_path, max_size):
 
 
 # ==========================================
-# VIDEO DOWNLOAD FROM CDN
+# VIDEO DOWNLOAD
 # ==========================================
 
-def save_video(url, base_path, max_size):
+def save_video(
+    url,
+    base_path,
+    remaining,
+    deadline
+):
 
     temporary = base_path.with_suffix(".tmp")
 
     download_cdn_file(
         url,
         temporary,
-        min(MAX_VIDEO_SIZE, max_size),
-        "video/"
+        min(MAX_VIDEO_SIZE, remaining),
+        "video/",
+        deadline
     )
 
     try:
@@ -532,7 +637,10 @@ def save_video(url, base_path, max_size):
             header = file.read(32)
 
         if len(header) < 12 or header[4:8] != b"ftyp":
-            raise ValueError("Unsupported video format.")
+
+            raise ValueError(
+                "Unsupported video format."
+            )
 
         final_path = base_path.with_suffix(".mp4")
 
@@ -548,10 +656,10 @@ def save_video(url, base_path, max_size):
 
 
 # ==========================================
-# PHOTO AND CAROUSEL EXTRACTION
+# POST AND CAROUSEL EXTRACTION
 # ==========================================
 
-def download_post(shortcode, job_id):
+def download_post(shortcode, job_id, deadline):
 
     loader = instaloader.Instaloader(
         quiet=True,
@@ -560,7 +668,9 @@ def download_post(shortcode, job_id):
     )
 
     files = []
+
     failed = 0
+
     total = 0
 
     try:
@@ -580,9 +690,13 @@ def download_post(shortcode, job_id):
 
         for index, node in enumerate(nodes, start=1):
 
-            if index > MAX_ITEMS:
+            if (
+                index > MAX_ITEMS
+                or time.monotonic() > deadline
+            ):
 
                 failed += 1
+
                 break
 
             remaining = MAX_JOB_SIZE - total
@@ -590,6 +704,7 @@ def download_post(shortcode, job_id):
             if remaining <= 0:
 
                 failed += 1
+
                 break
 
             base_path = DOWNLOADS / (
@@ -600,33 +715,32 @@ def download_post(shortcode, job_id):
 
                 if node.is_video:
 
-                    video_url = node.video_url
+                    if not node.video_url:
 
-                    if not video_url:
                         raise ValueError(
                             "Video unavailable."
                         )
 
                     path = save_video(
-                        video_url,
+                        node.video_url,
                         base_path,
-                        remaining
+                        remaining,
+                        deadline
                     )
 
                 else:
 
-                    if post.typename == "GraphSidecar":
-
-                        photo_url = node.display_url
-
-                    else:
-
-                        photo_url = post.url
+                    photo_url = (
+                        node.display_url
+                        if post.typename == "GraphSidecar"
+                        else post.url
+                    )
 
                     path = save_photo(
                         photo_url,
                         base_path,
-                        remaining
+                        remaining,
+                        deadline
                     )
 
                 total += path.stat().st_size
@@ -638,7 +752,7 @@ def download_post(shortcode, job_id):
                 failed += 1
 
                 app.logger.warning(
-                    "Carousel item failed: %s",
+                    "Media item failed: %s",
                     type(error).__name__
                 )
 
@@ -652,12 +766,15 @@ def download_post(shortcode, job_id):
 
 
 # ==========================================
-# YT-DLP VIDEO FALLBACK
+# YT-DLP FALLBACK
 # ==========================================
 
-def download_video(url, job_id):
-
-    deadline = time.monotonic() + 60
+def download_available_media(
+    url,
+    job_id,
+    deadline,
+    audio_only=False
+):
 
     def progress_hook(data):
 
@@ -674,24 +791,52 @@ def download_video(url, job_id):
         if downloaded > MAX_VIDEO_SIZE:
 
             raise RuntimeError(
-                "Video is too large."
+                "File is too large."
+            )
+
+        if job_size(job_id) > MAX_JOB_SIZE:
+
+            raise RuntimeError(
+                "Job size limit reached."
             )
 
     options = {
-        "format": "best[ext=mp4]/best",
-        "outtmpl": str(
-            DOWNLOADS / f"{job_id}.%(ext)s"
+
+        "format": (
+            "bestaudio[ext=m4a]/bestaudio/best"
+            if audio_only
+            else "best[ext=mp4]/best"
         ),
-        "noplaylist": True,
+
+        "outtmpl": str(
+            DOWNLOADS /
+            f"{job_id}-%(autonumber)03d.%(ext)s"
+        ),
+
+        "noplaylist": not urlparse(url).path.startswith(
+            "/stories/highlights/"
+        ),
+
+        "playlistend": MAX_ITEMS,
+
         "quiet": True,
+
         "no_warnings": True,
+
         "socket_timeout": 15,
+
         "retries": 1,
+
         "fragment_retries": 1,
+
         "max_filesize": MAX_VIDEO_SIZE,
+
         "progress_hooks": [progress_hook],
+
         "restrictfilenames": True,
+
         "cachedir": False
+
     }
 
     try:
@@ -706,7 +851,7 @@ def download_video(url, job_id):
     except Exception as error:
 
         app.logger.warning(
-            "Video extraction failed: %s",
+            "Media extraction failed: %s",
             type(error).__name__
         )
 
@@ -716,27 +861,314 @@ def download_video(url, job_id):
 
     files = []
 
-    for file in DOWNLOADS.glob(job_id + ".*"):
+    total = 0
 
-        if file.suffix.lower() not in VIDEO_EXTENSIONS:
+    allowed = VIDEO_EXTENSIONS | AUDIO_EXTENSIONS
 
-            file.unlink(missing_ok=True)
-
-            continue
+    for path in sorted(
+        DOWNLOADS.glob(job_id + "-*")
+    ):
 
         if (
-            not file.is_file()
-            or file.stat().st_size == 0
-            or file.stat().st_size > MAX_VIDEO_SIZE
+            not path.is_file()
+            or path.suffix.lower() not in allowed
         ):
 
-            file.unlink(missing_ok=True)
+            path.unlink(missing_ok=True)
 
             continue
 
-        files.append(file)
+        size = path.stat().st_size
+
+        if (
+            size <= 0
+            or size > MAX_VIDEO_SIZE
+            or total + size > MAX_JOB_SIZE
+        ):
+
+            path.unlink(missing_ok=True)
+
+            continue
+
+        total += size
+
+        files.append(path)
 
     return files
+
+
+# ==========================================
+# AUDIO EXTRACTION
+# ==========================================
+
+def extract_audio(
+    source,
+    audio_format,
+    audio_quality,
+    job_id,
+    deadline
+):
+
+    if not FFMPEG:
+
+        raise RuntimeError(
+            "Audio conversion is unavailable."
+        )
+
+    remaining_time = deadline - time.monotonic()
+
+    if remaining_time <= 0:
+
+        raise TimeoutError(
+            "Audio conversion timed out."
+        )
+
+    remaining_size = min(
+        MAX_AUDIO_SIZE,
+        MAX_JOB_SIZE - job_size(job_id)
+    )
+
+    if remaining_size <= 0:
+
+        raise RuntimeError(
+            "Audio storage limit reached."
+        )
+
+    output = DOWNLOADS / (
+        source.stem +
+        "-audio." +
+        audio_format
+    )
+
+    command = [
+
+        FFMPEG,
+
+        "-nostdin",
+
+        "-hide_banner",
+
+        "-loglevel", "error",
+
+        "-y",
+
+        "-protocol_whitelist", "file",
+
+        "-i", str(source),
+
+        "-map", "0:a:0",
+
+        "-vn",
+
+        "-sn",
+
+        "-dn",
+
+        "-threads", "1"
+
+    ]
+
+    if audio_format == "mp3":
+
+        command.extend([
+
+            "-c:a", "libmp3lame",
+
+            "-b:a", audio_quality + "k"
+
+        ])
+
+    else:
+
+        command.extend([
+
+            "-c:a", "aac",
+
+            "-b:a", "192k",
+
+            "-movflags", "+faststart"
+
+        ])
+
+    command.extend([
+
+        "-fs", str(remaining_size),
+
+        str(output)
+
+    ])
+
+    try:
+
+        subprocess.run(
+
+            command,
+
+            stdout=subprocess.DEVNULL,
+
+            stderr=subprocess.DEVNULL,
+
+            timeout=min(45, remaining_time),
+
+            check=True
+
+        )
+
+        if (
+            not output.is_file()
+            or output.stat().st_size <= 0
+            or output.stat().st_size >= remaining_size
+        ):
+
+            raise RuntimeError(
+                "Audio output is unavailable or too large."
+            )
+
+        # Check that the generated audio can be decoded.
+
+        subprocess.run(
+
+            [
+
+                FFMPEG,
+
+                "-nostdin",
+
+                "-v", "error",
+
+                "-xerror",
+
+                "-i", str(output),
+
+                "-f", "null",
+
+                "-"
+
+            ],
+
+            stdout=subprocess.DEVNULL,
+
+            stderr=subprocess.DEVNULL,
+
+            timeout=15,
+
+            check=True
+
+        )
+
+        return output
+
+    except Exception:
+
+        output.unlink(missing_ok=True)
+
+        return None
+
+
+# ==========================================
+# RESPONSE ITEM CREATION
+# ==========================================
+
+def create_media_item(path, index):
+
+    extension = path.suffix.lower()
+
+    if extension in IMAGE_EXTENSIONS:
+
+        media_type = "photo"
+
+    elif extension in AUDIO_EXTENSIONS:
+
+        media_type = "audio"
+
+    else:
+
+        media_type = "video"
+
+    return {
+
+        "name": f"Media {index}",
+
+        "type": media_type,
+
+        "format": extension.lstrip("."),
+
+        "size_bytes": path.stat().st_size,
+
+        "download_url": f"/media/{path.name}",
+
+        "preview_url": f"/preview/{path.name}"
+
+    }
+
+
+# ==========================================
+# ZIP CREATION
+# ==========================================
+
+def create_zip(files, filename):
+
+    archive = DOWNLOADS / filename
+
+    required = sum(
+        path.stat().st_size
+        for path in files
+    )
+
+    if storage_size() + required + 65536 > MAX_STORAGE_SIZE:
+
+        raise RuntimeError(
+            "Not enough temporary storage."
+        )
+
+    try:
+
+        with zipfile.ZipFile(
+
+            archive,
+
+            "w",
+
+            compression=zipfile.ZIP_STORED
+
+        ) as zip_file:
+
+            for index, path in enumerate(
+                files,
+                start=1
+            ):
+
+                extension = path.suffix.lower()
+
+                if extension in IMAGE_EXTENSIONS:
+
+                    kind = "photo"
+
+                elif extension in AUDIO_EXTENSIONS:
+
+                    kind = "audio"
+
+                else:
+
+                    kind = "video"
+
+                zip_file.write(
+
+                    path,
+
+                    arcname=(
+                        f"{kind}-{index}{extension}"
+                    )
+
+                )
+
+        return archive
+
+    except Exception:
+
+        archive.unlink(missing_ok=True)
+
+        raise
 
 
 # ==========================================
@@ -764,6 +1196,12 @@ def download():
             error="Invalid request."
         ), 400
 
+    if data.get("permission_confirmed") is not True:
+
+        return jsonify(
+            error="Please confirm content permission."
+        ), 400
+
     try:
 
         url = validate_instagram_url(
@@ -775,6 +1213,76 @@ def download():
         return jsonify(
             error=str(error)
         ), 400
+
+    selected_type = data.get("type", "Reel")
+
+    allowed_types = {
+
+        "Reel",
+
+        "Post",
+
+        "Video",
+
+        "Story",
+
+        "Highlight",
+
+        "Audio"
+
+    }
+
+    if selected_type not in allowed_types:
+
+        return jsonify(
+            error="Invalid media type."
+        ), 400
+
+    audio_only = (
+
+        data.get("audio_only") is True
+
+        or selected_type == "Audio"
+
+    )
+
+    include_audio = (
+
+        data.get("include_audio") is True
+
+        or audio_only
+
+    )
+
+    audio_format = data.get(
+        "audio_format",
+        "mp3"
+    )
+
+    audio_quality = str(
+        data.get("audio_quality", "192")
+    )
+
+    if audio_format not in ("mp3", "m4a"):
+
+        return jsonify(
+            error="Invalid audio format."
+        ), 400
+
+    if (
+        audio_format == "mp3"
+        and audio_quality not in ("128", "192", "320")
+    ):
+
+        return jsonify(
+            error="Invalid audio quality."
+        ), 400
+
+    if audio_only and not FFMPEG:
+
+        return jsonify(
+            error="Audio conversion is temporarily unavailable."
+        ), 503
 
     if not rate_allowed():
 
@@ -790,6 +1298,8 @@ def download():
 
     job_id = uuid.uuid4().hex
 
+    deadline = time.monotonic() + 130
+
     success = False
 
     with active_lock:
@@ -803,13 +1313,20 @@ def download():
         if storage_size() + MAX_JOB_SIZE * 2 > MAX_STORAGE_SIZE:
 
             return jsonify(
-                error="Server storage is temporarily busy."
+                error="Temporary server storage is busy."
             ), 503
 
         parsed = urlparse(url)
 
         files = []
+
         failed = 0
+
+        audio_warning = ""
+
+        warnings_list = []
+
+        # Direct post and carousel extraction.
 
         if parsed.path.startswith("/p/"):
 
@@ -819,7 +1336,8 @@ def download():
 
                 files, failed = download_post(
                     shortcode,
-                    job_id
+                    job_id,
+                    deadline
                 )
 
             except Exception as error:
@@ -831,34 +1349,57 @@ def download():
 
                 remove_job(job_id)
 
+        # Fallback for reels, videos, stories,
+        # highlights and accessible audio sources.
+
         if not files:
 
-            files = download_video(
+            files = download_available_media(
+
                 url,
-                job_id
+
+                job_id,
+
+                deadline,
+
+                audio_only=audio_only
+
             )
 
         if not files:
 
-            if parsed.path.startswith("/stories/"):
+            if parsed.path.startswith(
+                "/stories/highlights/"
+            ):
 
-                return jsonify(
-                    error="Story unavailable or login required."
-                ), 422
+                message = (
+                    "Highlight unavailable or restricted."
+                )
 
-            return jsonify(
-                error=(
+            elif parsed.path.startswith("/stories/"):
+
+                message = (
+                    "Story unavailable, expired or restricted."
+                )
+
+            elif audio_only:
+
+                message = (
+                    "An accessible audio source could not be found."
+                )
+
+            else:
+
+                message = (
                     "Instagram media unavailable. "
                     "Please try another authorized public post."
                 )
+
+            return jsonify(
+                error=message
             ), 422
 
-        total = sum(
-            file.stat().st_size
-            for file in files
-        )
-
-        if total > MAX_JOB_SIZE:
+        if job_size(job_id) > MAX_JOB_SIZE:
 
             return jsonify(
                 error="Total download size is too large."
@@ -866,82 +1407,264 @@ def download():
 
         items = []
 
-        for index, file in enumerate(files, start=1):
+        audio_items = []
 
-            is_photo = (
-                file.suffix.lower() in IMAGE_EXTENSIONS
+        audio_files = []
+
+        media_files = []
+
+        audio_failures = 0
+
+        # Process each media item.
+
+        for index, path in enumerate(
+            files,
+            start=1
+        ):
+
+            extension = path.suffix.lower()
+
+            item = create_media_item(
+                path,
+                index
             )
 
-            items.append({
-                "name": f"Media {index}",
-                "type": "photo" if is_photo else "video",
-                "download_url": f"/media/{file.name}",
-                "preview_url": f"/preview/{file.name}"
-            })
+            if extension not in AUDIO_EXTENSIONS:
 
-        if len(files) > 1:
+                media_files.append(path)
 
-            archive = DOWNLOADS / f"{job_id}.zip"
+            # Extract available audio.
 
-            with zipfile.ZipFile(
-                archive,
-                "w",
-                compression=zipfile.ZIP_STORED
-            ) as z:
+            if include_audio and extension in (
+                VIDEO_EXTENSIONS | AUDIO_EXTENSIONS
+            ):
 
-                for index, file in enumerate(
-                    files,
-                    start=1
-                ):
+                audio_path = extract_audio(
 
-                    media_type = (
-                        "photo"
-                        if file.suffix.lower() in IMAGE_EXTENSIONS
-                        else "video"
+                    path,
+
+                    audio_format,
+
+                    audio_quality,
+
+                    job_id,
+
+                    deadline
+
+                )
+
+                if audio_path:
+
+                    audio_item = create_media_item(
+                        audio_path,
+                        index
                     )
 
-                    z.write(
-                        file,
-                        arcname=(
-                            f"{media_type}-{index}"
-                            f"{file.suffix}"
-                        )
+                    audio_item["type"] = "audio"
+
+                    audio_items.append(audio_item)
+
+                    audio_files.append(audio_path)
+
+                    item["audio"] = audio_item
+
+                    item["audio_tracks"] = [
+                        audio_item
+                    ]
+
+                else:
+
+                    audio_failures += 1
+
+            if not audio_only and extension not in AUDIO_EXTENSIONS:
+
+                items.append(item)
+
+        if include_audio:
+
+            if not FFMPEG:
+
+                audio_warning = (
+                    "Audio conversion is temporarily unavailable."
+                )
+
+            elif not audio_files:
+
+                audio_warning = (
+                    "No separate audio track could be extracted."
+                )
+
+            elif audio_failures:
+
+                audio_warning = (
+                    "Audio could not be extracted from some media."
+                )
+
+        if audio_only:
+
+            if not audio_files:
+
+                return jsonify(
+                    error=(
+                        "No accessible audio track "
+                        "could be converted."
                     )
+                ), 422
 
-            filename = "instadownload-dr-media.zip"
+            items = audio_items
 
-            download_url = f"/media/{archive.name}"
+            main_files = audio_files
+
+            # Remove source files in audio-only mode.
+
+            for path in files:
+
+                path.unlink(missing_ok=True)
 
         else:
 
-            filename = (
-                "instadownload-dr" + files[0].suffix
-            )
+            main_files = media_files
 
-            download_url = f"/media/{files[0].name}"
+            if not main_files and audio_files:
 
-        # Start expiry period after processing finishes.
+                main_files = audio_files
 
-        for file in DOWNLOADS.glob(job_id + "*"):
+                items = audio_items
 
-            if file.is_file():
-                os.utime(file, None)
+        if not main_files:
 
-        result = {
-            "message": "Download Ready",
-            "download_url": download_url,
-            "filename": filename,
-            "count": len(files),
-            "items": items,
-            "failed_count": failed,
-            "partial": failed > 0,
-            "expires_in": FILE_EXPIRY
-        }
+            return jsonify(
+                error="No downloadable media was found."
+            ), 422
 
         if failed:
 
-            result["warning"] = (
+            warnings_list.append(
                 "Some media items could not be downloaded."
+            )
+
+        audio_zip_url = None
+
+        # Main download or ZIP.
+
+        if len(main_files) > 1:
+
+            try:
+
+                archive = create_zip(
+
+                    main_files,
+
+                    f"{job_id}.zip"
+
+                )
+
+                download_url = f"/media/{archive.name}"
+
+                filename = (
+                    "instadownload-dr-audio.zip"
+                    if audio_only
+                    else "instadownload-dr-media.zip"
+                )
+
+                if audio_only:
+
+                    audio_zip_url = download_url
+
+            except Exception:
+
+                download_url = (
+                    f"/media/{main_files[0].name}"
+                )
+
+                filename = (
+                    "instadownload-dr"
+                    + main_files[0].suffix
+                )
+
+                warnings_list.append(
+                    "ZIP unavailable. Download files individually."
+                )
+
+        else:
+
+            download_url = (
+                f"/media/{main_files[0].name}"
+            )
+
+            filename = (
+                "instadownload-dr"
+                + main_files[0].suffix
+            )
+
+        # Separate audio ZIP.
+
+        if not audio_only and len(audio_files) > 1:
+
+            try:
+
+                audio_archive = create_zip(
+
+                    audio_files,
+
+                    f"{job_id}-audio.zip"
+
+                )
+
+                audio_zip_url = (
+                    f"/media/{audio_archive.name}"
+                )
+
+            except Exception:
+
+                warnings_list.append(
+                    "Audio ZIP unavailable. Download audio individually."
+                )
+
+        # Reset expiry after processing.
+
+        for path in DOWNLOADS.glob(job_id + "*"):
+
+            if path.is_file():
+
+                os.utime(path, None)
+
+        result = {
+
+            "message": "Download Ready",
+
+            "download_url": download_url,
+
+            "filename": filename,
+
+            "count": len(main_files),
+
+            "items": items,
+
+            "audio_items": audio_items,
+
+            "audio_count": len(audio_items),
+
+            "audio_zip_url": audio_zip_url,
+
+            "audio_warning": audio_warning,
+
+            "failed_count": failed,
+
+            "partial": bool(
+                failed
+                or audio_failures
+                or warnings_list
+            ),
+
+            "expires_in": FILE_EXPIRY
+
+        }
+
+        if warnings_list:
+
+            result["warning"] = " ".join(
+                warnings_list
             )
 
         success = True
@@ -977,11 +1700,20 @@ def download():
 
 def get_media_path(filename):
 
-    if not re.fullmatch(
-        r"[a-f0-9]{32}(-[0-9]+)?"
-        r"\.(jpg|jpeg|png|webp|mp4|webm|zip)",
-        filename
-    ):
+    pattern = (
+
+        r"[a-f0-9]{32}"
+
+        r"(?:-[0-9]+)?"
+
+        r"(?:-audio)?"
+
+        r"\.(jpg|jpeg|png|webp|mp4|webm|mp3|m4a|zip)"
+
+    )
+
+    if not re.fullmatch(pattern, filename):
+
         return None
 
     path = DOWNLOADS / filename
@@ -1004,7 +1736,7 @@ def get_media_path(filename):
 
 
 # ==========================================
-# DOWNLOAD FILE DELIVERY
+# MEDIA DOWNLOAD
 # ==========================================
 
 @app.route("/media/<filename>")
@@ -1021,12 +1753,17 @@ def media(filename):
     try:
 
         return send_file(
+
             path,
+
             as_attachment=True,
+
             download_name=(
                 "instadownload-dr-" + path.name
             ),
+
             max_age=0
+
         )
 
     except FileNotFoundError:
@@ -1037,7 +1774,7 @@ def media(filename):
 
 
 # ==========================================
-# PHOTO AND VIDEO PREVIEW
+# MEDIA AND AUDIO PREVIEW
 # ==========================================
 
 @app.route("/preview/<filename>")
@@ -1051,9 +1788,17 @@ def preview(filename):
             error="File not found or expired."
         ), 404
 
-    if path.suffix.lower() not in (
-        IMAGE_EXTENSIONS | VIDEO_EXTENSIONS
-    ):
+    allowed = (
+
+        IMAGE_EXTENSIONS
+
+        | VIDEO_EXTENSIONS
+
+        | AUDIO_EXTENSIONS
+
+    )
+
+    if path.suffix.lower() not in allowed:
 
         return jsonify(
             error="Preview unavailable."
@@ -1062,9 +1807,13 @@ def preview(filename):
     try:
 
         return send_file(
+
             path,
+
             conditional=True,
+
             max_age=0
+
         )
 
     except FileNotFoundError:
@@ -1082,9 +1831,13 @@ def preview(filename):
 def sitemap():
 
     return send_from_directory(
+
         app.root_path,
+
         "sitemap.xml",
+
         mimetype="application/xml"
+
     )
 
 
@@ -1092,9 +1845,13 @@ def sitemap():
 def robots():
 
     return send_from_directory(
+
         app.root_path,
+
         "robots.txt",
+
         mimetype="text/plain"
+
     )
 
 
@@ -1106,9 +1863,13 @@ def robots():
 def about_page():
 
     return render_template(
+
         "page.html",
+
         title="About Us",
+
         page="about"
+
     )
 
 
@@ -1116,9 +1877,13 @@ def about_page():
 def privacy_page():
 
     return render_template(
+
         "page.html",
+
         title="Privacy Policy",
+
         page="privacy"
+
     )
 
 
@@ -1126,9 +1891,13 @@ def privacy_page():
 def contact_page():
 
     return render_template(
+
         "page.html",
+
         title="Contact Us",
+
         page="contact"
+
     )
 
 
@@ -1136,9 +1905,13 @@ def contact_page():
 def terms_page():
 
     return render_template(
+
         "page.html",
+
         title="Terms and Conditions",
+
         page="terms"
+
     )
 
 
@@ -1146,9 +1919,13 @@ def terms_page():
 def dmca_page():
 
     return render_template(
+
         "page.html",
+
         title="Copyright and DMCA Policy",
+
         page="dmca"
+
     )
 
 
@@ -1159,17 +1936,37 @@ def dmca_page():
 @app.route("/image-compressor")
 def image_compressor():
 
-    return render_template("compressor.html")
+    return render_template(
+        "compressor.html"
+    )
 
 
 @app.route("/image-resizer")
 def image_resizer():
 
-    return render_template("resizer.html")
+    return render_template(
+        "resizer.html"
+    )
 
 
 # ==========================================
-# REQUEST ERROR HANDLING
+# SERVER HEALTH
+# ==========================================
+
+@app.route("/health")
+def health():
+
+    return jsonify({
+
+        "status": "ok",
+
+        "audio_conversion_available": bool(FFMPEG)
+
+    })
+
+
+# ==========================================
+# ERROR HANDLING
 # ==========================================
 
 @app.errorhandler(413)
@@ -1187,7 +1984,13 @@ def request_too_large(error):
 if __name__ == "__main__":
 
     app.run(
+
         host="0.0.0.0",
-        port=int(os.environ.get("PORT", 5000)),
+
+        port=int(
+            os.environ.get("PORT", 5000)
+        ),
+
         debug=False
+
     )
