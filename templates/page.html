@@ -1,184 +1,1663 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<meta name="google-site-verification"
+content="Gy97OGg8PQnPWlmLk8_cXnsOF1IKGbMF6Z4l4HUd47c">
+
+{% set descriptions = {
+
+    "about": "Learn about Insta Download Dr, an independent website providing authorized Instagram media downloads and free image tools.",
+
+    "privacy": "Learn how Insta Download Dr processes Instagram links, temporary media files, server information and privacy choices.",
+
+    "contact": "Contact Insta Download Dr for technical support, feature suggestions, copyright concerns and business inquiries.",
+
+    "terms": "Read the terms and conditions for using Insta Download Dr and its online media and image tools.",
+
+    "dmca": "Read the Insta Download Dr copyright policy and learn how to submit an intellectual property complaint."
+
+} %}
+
 <title>{{ title }} | Insta Download Dr</title>
-<meta name="description" content="{{ title }} - Insta Download Dr">
+
+<meta name="description"
+content="{{ descriptions.get(page, title ~ ' - Insta Download Dr') }}">
+
+<meta name="robots" content="index, follow">
+
+<link rel="canonical"
+href="https://instadownload-dr.onrender.com/{{ page }}">
+
+<meta property="og:title"
+content="{{ title }} | Insta Download Dr">
+
+<meta property="og:description"
+content="{{ descriptions.get(page, title) }}">
+
+<meta property="og:type" content="website">
+
+<meta property="og:site_name"
+content="Insta Download Dr">
+
+<meta property="og:url"
+content="https://instadownload-dr.onrender.com/{{ page }}">
+
+<meta name="theme-color" content="#833ab4">
+
 <style>
+
+:root {
+
+    --primary: #833ab4;
+    --secondary: #e1306c;
+    --background: #f8f6fc;
+    --surface: #ffffff;
+    --text: #20202c;
+    --muted: #666579;
+    --border: #e8e4ee;
+    --dark: #171722;
+
+}
+
 * {
     box-sizing: border-box;
 }
+
+html {
+    scroll-behavior: smooth;
+}
+
 body {
+
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f6f7fb;
-    color: #202124;
-}
-header {
-    background: linear-gradient(120deg, #833ab4, #fd1d1d, #fcb045);
-    color: white;
-    padding: 30px;
-    text-align: center;
-}
-header a {
-    color: white;
-    text-decoration: none;
-}
-.container {
-    max-width: 850px;
-    margin: 30px auto;
-    padding: 25px;
-    background: white;
-    border-radius: 15px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    background: var(--background);
+    color: var(--text);
+
     line-height: 1.8;
+
 }
-h2 {
-    color: #833ab4;
-}
+
 a {
-    color: #833ab4;
+
+    color: var(--primary);
     overflow-wrap: anywhere;
+
 }
-footer {
-    padding: 25px;
-    text-align: center;
-    background: #171722;
-    color: white;
+
+a:focus-visible {
+
+    outline: 3px solid #c084fc;
+    outline-offset: 4px;
+
 }
-footer a {
+
+/* HEADER */
+
+.site-header {
+
+    background: var(--dark);
     color: white;
-    display: inline-block;
-    margin: 8px;
+
+}
+
+.navbar {
+
+    max-width: 1150px;
+    margin: auto;
+    padding: 18px 22px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 20px;
+
+}
+
+.brand {
+
+    color: white;
     text-decoration: none;
+    font-size: 22px;
+    font-weight: 800;
+
 }
-@media(max-width: 600px) {
-    .container {
-        margin: 15px;
-        padding: 18px;
+
+.brand-icon {
+
+    color: #f472b6;
+    margin-right: 5px;
+
+}
+
+.nav-links {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+
+}
+
+.nav-links a {
+
+    color: #eeeeee;
+    font-size: 14px;
+    text-decoration: none;
+
+}
+
+.nav-links a:hover {
+
+    color: #f9a8d4;
+
+}
+
+/* HERO */
+
+.hero {
+
+    padding: 38px 20px;
+    text-align: center;
+
+    background: linear-gradient(
+        135deg,
+        #833ab4,
+        #e1306c
+    );
+
+    color: white;
+
+}
+
+.hero h1 {
+
+    margin: 0 0 8px;
+
+    font-size: clamp(28px, 5vw, 40px);
+
+    line-height: 1.3;
+
+}
+
+.hero p {
+
+    margin: 0;
+    font-size: 15px;
+
+}
+
+/* MAIN */
+
+.container {
+
+    width: calc(100% - 36px);
+    max-width: 900px;
+
+    margin: 30px auto;
+    padding: 30px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    box-shadow: 0 10px 40px #3010500a;
+
+    flex: 1;
+
+}
+
+/* BREADCRUMBS */
+
+.breadcrumb {
+
+    font-size: 13px;
+    color: var(--muted);
+
+    margin-bottom: 22px;
+
+}
+
+.breadcrumb a {
+
+    text-decoration: none;
+
+}
+
+.breadcrumb span {
+
+    margin: 0 5px;
+
+}
+
+/* CONTENT */
+
+h2 {
+
+    color: var(--primary);
+
+    font-size: 23px;
+
+    line-height: 1.4;
+
+    margin-top: 28px;
+    margin-bottom: 10px;
+
+}
+
+h3 {
+
+    font-size: 18px;
+
+    margin-top: 20px;
+    margin-bottom: 8px;
+
+}
+
+p {
+
+    margin: 12px 0;
+
+}
+
+ul {
+
+    padding-left: 24px;
+
+}
+
+li {
+
+    margin: 7px 0;
+
+}
+
+.notice {
+
+    padding: 16px;
+
+    background: #faf5ff;
+
+    border: 1px solid #e9d5ff;
+
+    border-radius: 12px;
+
+    margin: 20px 0;
+
+    font-size: 14px;
+
+}
+
+/* FEATURES */
+
+.feature-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 12px;
+
+    margin: 18px 0;
+
+}
+
+.feature {
+
+    background: #faf8fc;
+
+    border: 1px solid var(--border);
+
+    border-radius: 10px;
+
+    padding: 14px;
+
+    font-size: 14px;
+
+}
+
+/* CONTACT */
+
+.contact-box {
+
+    background: #faf8fc;
+
+    border: 1px solid var(--border);
+
+    border-radius: 14px;
+
+    padding: 22px;
+
+    margin: 20px 0;
+
+}
+
+.contact-box h2 {
+
+    margin-top: 0;
+
+}
+
+.email-btn {
+
+    display: inline-block;
+
+    background: linear-gradient(
+        135deg,
+        #833ab4,
+        #e1306c
+    );
+
+    color: white;
+
+    text-decoration: none;
+
+    padding: 12px 20px;
+
+    border-radius: 10px;
+
+    font-weight: bold;
+
+    margin-top: 10px;
+
+}
+
+.email-btn:hover {
+
+    filter: brightness(1.06);
+
+}
+
+/* BACK BUTTON */
+
+.back-home {
+
+    display: inline-block;
+
+    background: #f1e8fa;
+
+    color: var(--primary);
+
+    padding: 12px 20px;
+
+    border-radius: 10px;
+
+    text-decoration: none;
+
+    font-weight: bold;
+
+    margin-top: 25px;
+
+}
+
+.back-home:hover {
+
+    background: #e9d5ff;
+
+}
+
+/* FOOTER */
+
+footer {
+
+    background: var(--dark);
+
+    color: #dedee7;
+
+    padding: 35px 20px;
+
+    text-align: center;
+
+}
+
+.footer-brand {
+
+    font-size: 22px;
+
+    color: white;
+
+    font-weight: bold;
+
+}
+
+.footer-links {
+
+    display: flex;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 16px;
+
+    margin: 20px 0;
+
+}
+
+.footer-links a {
+
+    color: white;
+
+    text-decoration: none;
+
+    font-size: 14px;
+
+}
+
+.footer-links a:hover {
+
+    color: #f9a8d4;
+
+}
+
+footer p {
+
+    font-size: 13px;
+
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+
+    .navbar {
+
+        justify-content: center;
+        text-align: center;
+
     }
+
+    .nav-links {
+
+        justify-content: center;
+
+        gap: 12px;
+
+    }
+
+    .hero {
+
+        padding: 28px 15px;
+
+    }
+
+    .container {
+
+        width: calc(100% - 24px);
+
+        margin: 18px auto;
+
+        padding: 20px;
+
+    }
+
+    .feature-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    h2 {
+
+        font-size: 21px;
+
+    }
+
 }
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+
+        scroll-behavior: auto;
+
+    }
+
+}
+
 </style>
+
 </head>
+
 <body>
 
-<header>
-    <h1><a href="/">Insta Download Dr</a></h1>
-    <p>Free Instagram Media Tools</p>
+<!-- HEADER -->
+
+<header class="site-header">
+
+    <nav class="navbar"
+         aria-label="Main navigation">
+
+        <a class="brand" href="/">
+
+            <span class="brand-icon">◎</span>
+
+            Insta Download Dr
+
+        </a>
+
+        <div class="nav-links">
+
+            <a href="/">Downloader</a>
+
+            <a href="/image-compressor">
+                Compressor
+            </a>
+
+            <a href="/image-resizer">
+                Resizer
+            </a>
+
+            <a href="/contact">
+                Contact
+            </a>
+
+        </div>
+
+    </nav>
+
 </header>
+
+<!-- PAGE HERO -->
+
+<section class="hero">
+
+    <h1>{{ title }}</h1>
+
+    <p>Insta Download Dr</p>
+
+</section>
+
+<!-- MAIN CONTENT -->
 
 <main class="container">
 
-<h1>{{ title }}</h1>
+<nav class="breadcrumb"
+     aria-label="Breadcrumb">
+
+    <a href="/">Home</a>
+
+    <span aria-hidden="true">›</span>
+
+    <span aria-current="page">
+        {{ title }}
+    </span>
+
+</nav>
+
+<!-- ======================================
+ABOUT US
+======================================= -->
 
 {% if page == "about" %}
 
-<p>Insta Download Dr is an independent online tool designed to help users download available Instagram media that they own or have permission to download.</p>
+<p>
+
+Insta Download Dr is an independent online
+media utility website designed to help users
+retrieve available Instagram media that they
+own or have permission to download.
+
+</p>
 
 <h2>Our Mission</h2>
-<p>Our goal is to provide simple, accessible and free online media tools.</p>
 
-<h2>Our Features</h2>
+<p>
+
+Our mission is to make online media and image
+tools simple, accessible and easy to use across
+mobile phones, tablets and desktop computers.
+
+</p>
+
+<h2>Our Media Tools</h2>
+
+<p>
+
+Our downloader is designed to support the
+following features, subject to media availability,
+technical compatibility and access restrictions.
+
+</p>
+
+<div class="feature-grid">
+
+    <div class="feature">
+        ✓ Instagram Reels Downloader
+    </div>
+
+    <div class="feature">
+        ✓ Instagram Photo Downloader
+    </div>
+
+    <div class="feature">
+        ✓ Instagram Video Downloader
+    </div>
+
+    <div class="feature">
+        ✓ Available Story Downloads
+    </div>
+
+    <div class="feature">
+        ✓ Available Highlight Downloads
+    </div>
+
+    <div class="feature">
+        ✓ MP3 and M4A Audio Extraction
+    </div>
+
+    <div class="feature">
+        ✓ Media and Audio Preview
+    </div>
+
+    <div class="feature">
+        ✓ Carousel and ZIP Downloads
+    </div>
+
+</div>
+
+<h2>Our Image Tools</h2>
+
+<p>
+
+We also provide online image utilities for
+everyday image processing tasks.
+
+</p>
+
 <ul>
-    <li>Instagram Reels and Video Downloader</li>
-    <li>Photo Downloader</li>
-    <li>Photo Preview</li>
-    <li>Carousel Download when available</li>
+
+    <li>
+
+        <a href="/image-compressor">
+            Image Compressor
+        </a>
+
+        — Reduce image file size.
+
+    </li>
+
+    <li>
+
+        <a href="/image-resizer">
+            Image Resizer
+        </a>
+
+        — Change image dimensions.
+
+    </li>
+
 </ul>
 
-<p>We are not affiliated with Instagram or Meta.</p>
+<h2>Responsible Use</h2>
+
+<p>
+
+We encourage users to respect copyright,
+privacy, intellectual property rights and
+applicable platform terms.
+
+Only download or process content that you
+own or have permission to use.
+
+</p>
+
+<h2>Independent Service</h2>
+
+<p>
+
+Insta Download Dr is not affiliated with,
+endorsed by or sponsored by Instagram or Meta.
+
+All third-party names and trademarks belong
+to their respective owners.
+
+</p>
+
+<h2>Contact Us</h2>
+
+<p>
+
+For questions, feedback or technical support,
+visit our
+
+<a href="/contact">Contact Us</a>
+
+page.
+
+</p>
+
+<!-- ======================================
+PRIVACY POLICY
+======================================= -->
 
 {% elif page == "privacy" %}
 
-<p>This Privacy Policy explains how Insta Download Dr handles information when you use our website.</p>
+<p>
 
-<h2>Information Processing</h2>
-<p>Instagram URLs submitted by users are processed by our server to retrieve available media. Our hosting provider may process IP addresses, browser information and server logs.</p>
+This Privacy Policy explains how Insta Download Dr
+processes information when you access our website
+and use our online tools.
 
-<h2>Downloaded Media</h2>
-<p>Media may be temporarily stored on our server to provide download functionality.</p>
+</p>
 
-<h2>Cookies and Advertising</h2>
-<p>If advertising or analytics services are introduced, this policy will be updated to explain their data processing and applicable privacy choices.</p>
+<h2>1. Information We Process</h2>
 
-<h2>Third-Party Services</h2>
-<p>Our website uses third-party hosting and may communicate with external media services. These services have their own privacy policies.</p>
+<p>
 
-<h2>Contact</h2>
-<p>For privacy-related questions, email:
-<a href="mailto:abhijeetmorya55@gmail.com">abhijeetmorya55@gmail.com</a></p>
+When you use our Instagram downloader, the
+submitted Instagram URL and selected download
+options are processed by our server.
+
+</p>
+
+<p>
+
+Our hosting provider and server infrastructure
+may process technical information including:
+
+</p>
+
+<ul>
+
+    <li>IP addresses</li>
+
+    <li>Browser and device information</li>
+
+    <li>Request timestamps</li>
+
+    <li>Server and error logs</li>
+
+    <li>Technical request information</li>
+
+</ul>
+
+<h2>2. How Information Is Used</h2>
+
+<p>
+
+Information may be processed for the
+following purposes:
+
+</p>
+
+<ul>
+
+    <li>Providing requested download functionality</li>
+
+    <li>Retrieving and processing available media</li>
+
+    <li>Converting available audio files</li>
+
+    <li>Preventing abuse and excessive requests</li>
+
+    <li>Maintaining website security</li>
+
+    <li>Diagnosing technical problems</li>
+
+    <li>Responding to support requests</li>
+
+</ul>
+
+<h2>3. Temporary Media Storage</h2>
+
+<p>
+
+Photos, videos, audio files and ZIP archives
+may be temporarily stored on our server
+to provide download and preview functionality.
+
+</p>
+
+<p>
+
+Our downloader is designed to make generated
+download links available for approximately
+10 minutes after processing.
+
+</p>
+
+<p>
+
+Temporary files are intended to be removed
+automatically after their expiry. Actual
+deletion timing may vary due to server
+operations, cleanup intervals or technical
+issues.
+
+</p>
+
+<p>
+
+Server restarts may also remove temporary
+files before the normal expiry period.
+
+</p>
+
+<h2>4. Instagram Login Information</h2>
+
+<p>
+
+Our website does not require users to submit
+their Instagram password to use the downloader.
+
+</p>
+
+<p>
+
+Do not submit passwords, authentication tokens
+or other confidential account information
+through our website.
+
+</p>
+
+<h2>5. Image Processing Tools</h2>
+
+<p>
+
+Our website also provides image compression
+and image resizing tools.
+
+</p>
+
+<p>
+
+The processing method depends on the
+implementation of each tool.
+
+Users should avoid submitting confidential
+or sensitive images unless they understand
+how the relevant tool processes them.
+
+</p>
+
+<h2>6. Cookies, Analytics and Advertising</h2>
+
+<p>
+
+Our website may use browser storage or
+cookies where required for website
+functionality and user preferences.
+
+</p>
+
+<p>
+
+If analytics or advertising services are
+introduced, this policy will be updated
+to describe the relevant providers,
+information processing and available
+privacy choices.
+
+</p>
+
+<p>
+
+Where required by applicable law, appropriate
+consent mechanisms will be provided before
+using non-essential cookies or similar
+technologies.
+
+</p>
+
+<h2>7. Third-Party Services</h2>
+
+<p>
+
+Our website relies on third-party hosting
+and may communicate with external media
+services to retrieve available content.
+
+</p>
+
+<p>
+
+These services may process technical request
+information according to their own policies.
+
+</p>
+
+<p>
+
+Relevant third-party privacy policies include:
+
+</p>
+
+<ul>
+
+    <li>
+
+        <a href="https://render.com/privacy"
+           target="_blank"
+           rel="noopener noreferrer">
+
+            Render Privacy Policy
+
+        </a>
+
+    </li>
+
+    <li>
+
+        <a href="https://privacycenter.instagram.com/policy/"
+           target="_blank"
+           rel="noopener noreferrer">
+
+            Meta Privacy Policy
+
+        </a>
+
+    </li>
+
+</ul>
+
+<h2>8. Information Security</h2>
+
+<p>
+
+We aim to use reasonable technical safeguards
+to protect website operations and temporary
+media files.
+
+</p>
+
+<p>
+
+However, no internet service or storage system
+can guarantee complete security.
+
+</p>
+
+<h2>9. Your Privacy Rights</h2>
+
+<p>
+
+Depending on your location and applicable
+law, you may have rights relating to access,
+correction, deletion or restriction of
+personal information.
+
+</p>
+
+<p>
+
+You may contact us with privacy-related
+requests using the email address below.
+
+</p>
+
+<h2>10. Policy Updates</h2>
+
+<p>
+
+This Privacy Policy may be updated when
+our website features, data processing
+practices or applicable requirements change.
+
+</p>
+
+<h2>11. Contact</h2>
+
+<p>
+
+For privacy-related questions, contact:
+
+</p>
+
+<p>
+
+<a href="mailto:abhijeetmorya55@gmail.com">
+
+abhijeetmorya55@gmail.com
+
+</a>
+
+</p>
+
+<!-- ======================================
+CONTACT US
+======================================= -->
 
 {% elif page == "contact" %}
 
-<p>Have a question, suggestion or problem with our website? Contact us using the email below.</p>
+<p>
 
-<h2>Email Support</h2>
+Have a question, suggestion or problem with
+Insta Download Dr? You can contact us using
+the information below.
 
-<p><a href="mailto:abhijeetmorya55@gmail.com">abhijeetmorya55@gmail.com</a></p>
+</p>
 
-<h2>You can contact us for:</h2>
+<div class="contact-box">
+
+    <h2>Email Support</h2>
+
+    <p>
+
+        <a href="mailto:abhijeetmorya55@gmail.com">
+
+            abhijeetmorya55@gmail.com
+
+        </a>
+
+    </p>
+
+    <a class="email-btn"
+       href="mailto:abhijeetmorya55@gmail.com?subject=Insta%20Download%20Dr%20Support">
+
+        Send Email
+
+    </a>
+
+</div>
+
+<h2>How Can We Help?</h2>
+
 <ul>
-    <li>Technical problems</li>
+
+    <li>Download errors</li>
+
+    <li>Photo or video preview problems</li>
+
+    <li>Audio extraction problems</li>
+
+    <li>Image compressor and resizer issues</li>
+
     <li>Feature suggestions</li>
+
+    <li>Privacy-related questions</li>
+
     <li>Copyright concerns</li>
+
     <li>Business and advertising inquiries</li>
+
 </ul>
+
+<h2>Reporting a Technical Problem</h2>
+
+<p>
+
+To help us understand your issue, please
+include relevant information such as:
+
+</p>
+
+<ul>
+
+    <li>The tool you were using</li>
+
+    <li>A description of the problem</li>
+
+    <li>The error message, if available</li>
+
+    <li>Your browser and device type</li>
+
+    <li>A screenshot, if appropriate</li>
+
+</ul>
+
+<div class="notice">
+
+Never send passwords, authentication codes,
+private account credentials or sensitive
+personal information in a support request.
+
+</div>
+
+<h2>Copyright Requests</h2>
+
+<p>
+
+For intellectual property complaints,
+please review our
+
+<a href="/dmca">Copyright Policy</a>
+
+before submitting your request.
+
+</p>
+
+<h2>Response Time</h2>
+
+<p>
+
+We aim to review support requests as soon
+as reasonably possible. Response times
+may vary depending on the issue and
+request volume.
+
+</p>
+
+<!-- ======================================
+TERMS AND CONDITIONS
+======================================= -->
 
 {% elif page == "terms" %}
 
-<p>By using Insta Download Dr, you agree to the following terms.</p>
+<p>
 
-<h2>Acceptable Use</h2>
-<p>Only download content that you own or have permission or another lawful right to download.</p>
+These Terms and Conditions govern your use
+of Insta Download Dr and its online media
+and image processing tools.
 
-<h2>Copyright</h2>
-<p>All media rights belong to their respective owners. Our service does not grant ownership or permission to reuse downloaded content.</p>
+</p>
 
-<h2>Service Availability</h2>
-<p>Downloads may fail because of technical issues or third-party access restrictions. Continuous availability is not guaranteed.</p>
+<p>
 
-<h2>Third-Party Platforms</h2>
-<p>Users must comply with applicable laws and relevant platform terms.</p>
+By using this website, you agree to use
+the service in accordance with these terms
+and applicable law.
 
-<h2>Disclaimer</h2>
-<p>Insta Download Dr is an independent service and is not affiliated with Instagram or Meta.</p>
+</p>
+
+<h2>1. Acceptable Use</h2>
+
+<p>
+
+You may use our tools to download or
+process content that you own, have
+permission to use or are otherwise
+lawfully authorized to access.
+
+</p>
+
+<p>
+
+You are responsible for ensuring that your
+use of the service complies with applicable
+laws and relevant platform terms.
+
+</p>
+
+<h2>2. Prohibited Activities</h2>
+
+<p>
+
+You must not use this website to:
+
+</p>
+
+<ul>
+
+    <li>Infringe copyright or intellectual property rights</li>
+
+    <li>Violate another person's privacy</li>
+
+    <li>Bypass private accounts or access restrictions</li>
+
+    <li>Distribute unauthorized copyrighted content</li>
+
+    <li>Upload or distribute malicious files</li>
+
+    <li>Abuse or overload our server infrastructure</li>
+
+    <li>Circumvent rate limits or security controls</li>
+
+    <li>Engage in unlawful activities</li>
+
+</ul>
+
+<h2>3. Content Ownership</h2>
+
+<p>
+
+All third-party media remains the property
+of its respective copyright owners.
+
+</p>
+
+<p>
+
+Using our downloader does not transfer
+ownership, copyright or permission to
+redistribute downloaded content.
+
+</p>
+
+<h2>4. Audio and Music</h2>
+
+<p>
+
+Audio tracks, music and recordings may be
+protected by copyright or licensing agreements.
+
+</p>
+
+<p>
+
+Users must ensure that they have the
+necessary rights before downloading,
+reusing, publishing or distributing audio
+obtained through our service.
+
+</p>
+
+<h2>5. Service Availability</h2>
+
+<p>
+
+Our website is provided on an as-available
+basis.
+
+</p>
+
+<p>
+
+Downloads may fail due to platform
+restrictions, expired media, server limits,
+network problems or changes in third-party
+services.
+
+</p>
+
+<p>
+
+We do not guarantee that every Instagram
+link, media type or audio track will be
+available for download.
+
+</p>
+
+<h2>6. Media Quality</h2>
+
+<p>
+
+Downloaded media quality depends on the
+available source.
+
+</p>
+
+<p>
+
+Audio conversion to a higher output bitrate
+does not restore quality lost in the
+original recording.
+
+</p>
+
+<h2>7. Temporary Files</h2>
+
+<p>
+
+Generated download links and temporary
+files are not intended for permanent
+storage.
+
+</p>
+
+<p>
+
+Users are responsible for saving their
+authorized files before the links expire.
+
+</p>
+
+<h2>8. Third-Party Platforms</h2>
+
+<p>
+
+Insta Download Dr is an independent service.
+
+We do not control Instagram, Meta or other
+third-party platforms.
+
+</p>
+
+<p>
+
+Users must respect the terms and applicable
+restrictions of those services.
+
+</p>
+
+<h2>9. Disclaimer and Liability</h2>
+
+<p>
+
+To the extent permitted by applicable law,
+the service is provided without guarantees
+of uninterrupted operation, availability
+or suitability for a particular purpose.
+
+</p>
+
+<p>
+
+Nothing in these terms excludes rights or
+liabilities that cannot lawfully be excluded.
+
+</p>
+
+<h2>10. Changes to the Service</h2>
+
+<p>
+
+We may update, restrict, suspend or remove
+website features when necessary for
+maintenance, security or compliance.
+
+</p>
+
+<h2>11. Contact</h2>
+
+<p>
+
+Questions about these terms can be sent to:
+
+</p>
+
+<p>
+
+<a href="mailto:abhijeetmorya55@gmail.com">
+
+abhijeetmorya55@gmail.com
+
+</a>
+
+</p>
+
+<!-- ======================================
+COPYRIGHT AND DMCA POLICY
+======================================= -->
 
 {% elif page == "dmca" %}
 
-<p>Insta Download Dr respects intellectual property rights.</p>
+<p>
 
-<h2>Copyright Complaints</h2>
-<p>If you believe our service is involved in copyright infringement, please contact us.</p>
+Insta Download Dr respects copyright and
+intellectual property rights.
 
-<p><a href="mailto:abhijeetmorya55@gmail.com">abhijeetmorya55@gmail.com</a></p>
+</p>
 
-<h2>Please include:</h2>
+<p>
+
+Our website is intended for downloading
+and processing content that users own or
+are authorized to use.
+
+</p>
+
+<h2>1. Copyright Ownership</h2>
+
+<p>
+
+All third-party photos, videos, music,
+audio recordings and other media belong
+to their respective rights holders.
+
+</p>
+
+<p>
+
+Our service does not grant permission to
+copy, publish or redistribute copyrighted
+material.
+
+</p>
+
+<h2>2. Copyright Complaints</h2>
+
+<p>
+
+If you believe that material accessible
+through our service infringes your copyright,
+you may submit a copyright complaint.
+
+</p>
+
+<div class="contact-box">
+
+    <h2>Copyright Contact</h2>
+
+    <p>
+
+        <a href="mailto:abhijeetmorya55@gmail.com">
+
+            abhijeetmorya55@gmail.com
+
+        </a>
+
+    </p>
+
+    <a class="email-btn"
+       href="mailto:abhijeetmorya55@gmail.com?subject=Copyright%20Complaint">
+
+        Submit Copyright Complaint
+
+    </a>
+
+</div>
+
+<h2>3. Information to Include</h2>
+
+<p>
+
+Please provide the following information
+where applicable:
+
+</p>
+
 <ul>
-    <li>Your name and contact information</li>
-    <li>Identification of the copyrighted work</li>
-    <li>The relevant URL or material</li>
-    <li>An explanation of the alleged infringement</li>
-    <li>A statement confirming your authority to act</li>
+
+    <li>
+
+        Your full name and contact information.
+
+    </li>
+
+    <li>
+
+        Identification of the copyrighted work.
+
+    </li>
+
+    <li>
+
+        Identification of the allegedly infringing
+        material and relevant URLs.
+
+    </li>
+
+    <li>
+
+        Information reasonably sufficient to
+        locate the material.
+
+    </li>
+
+    <li>
+
+        A statement that you have a good-faith
+        belief that the disputed use is not
+        authorized by the copyright owner,
+        its agent or the law.
+
+    </li>
+
+    <li>
+
+        A statement that the information in
+        your complaint is accurate.
+
+    </li>
+
+    <li>
+
+        Where applicable, a statement under
+        penalty of perjury that you are the
+        copyright owner or authorized to act
+        on the owner's behalf.
+
+    </li>
+
+    <li>
+
+        Your physical or electronic signature.
+
+    </li>
+
 </ul>
 
-<p>We will review copyright complaints and take appropriate action where required.</p>
+<h2>4. Complaint Review</h2>
+
+<p>
+
+We will review copyright complaints and
+take appropriate action where required
+by applicable law.
+
+</p>
+
+<p>
+
+Depending on the circumstances, appropriate
+action may include removing temporary
+files, restricting access to material
+or implementing measures to prevent abuse.
+
+</p>
+
+<h2>5. Third-Party Content</h2>
+
+<p>
+
+Original Instagram content is hosted and
+controlled by the relevant third-party
+platform and content owner.
+
+</p>
+
+<p>
+
+We cannot directly remove original posts
+from Instagram. Complaints concerning
+original posts may also need to be
+submitted to the relevant platform.
+
+</p>
+
+<h2>6. Repeat Infringement</h2>
+
+<p>
+
+Where applicable, we may restrict access
+to our service in response to repeated
+infringement or misuse.
+
+</p>
+
+<h2>7. Counter-Notifications</h2>
+
+<p>
+
+If you believe material was restricted
+or removed in error, you may contact us
+with relevant information.
+
+Any counter-notification will be handled
+according to applicable legal requirements.
+
+</p>
+
+<h2>8. Important Notice</h2>
+
+<p>
+
+Submitting knowingly false copyright
+complaints may have legal consequences.
+
+Please ensure that the information
+provided is accurate and complete.
+
+</p>
+
+{% else %}
+
+<p>
+
+The requested information is currently
+unavailable.
+
+</p>
 
 {% endif %}
 
-<p><a href="/">← Back to Home</a></p>
+<!-- BACK HOME -->
+
+<a href="/" class="back-home">
+
+    ← Back to Home
+
+</a>
 
 </main>
 
+<!-- FOOTER -->
+
 <footer>
-    <a href="/">Home</a>
-    <a href="/about">About Us</a>
-    <a href="/privacy">Privacy Policy</a>
-    <a href="/contact">Contact Us</a>
-    <a href="/terms">Terms & Conditions</a>
-    <a href="/dmca">Copyright Policy</a>
+
+    <div class="footer-brand">
+
+        Insta Download Dr
+
+    </div>
+
+    <p>
+
+        Free Instagram Media and Image Tools
+
+    </p>
+
+    <nav class="footer-links"
+         aria-label="Footer navigation">
+
+        <a href="/">Home</a>
+
+        <a href="/about">About Us</a>
+
+        <a href="/privacy">Privacy Policy</a>
+
+        <a href="/contact">Contact Us</a>
+
+        <a href="/terms">
+            Terms &amp; Conditions
+        </a>
+
+        <a href="/dmca">Copyright Policy</a>
+
+    </nav>
+
     <p>© 2026 Insta Download Dr</p>
+
+    <p>
+
+        Not affiliated with Instagram or Meta.
+
+    </p>
+
+    <p>
+
+        Respect copyright and content ownership.
+
+    </p>
+
 </footer>
 
 </body>
+
 </html>
