@@ -1,1186 +1,668 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
+{% extends "base.html" %}
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block title %}Instagram Downloader - Reels, Photos, Videos & Audio | Insta Download Dr{% endblock %}
 
-<meta name="google-site-verification"
-content="Gy97OGg8PQnPWlmLk8_cXnsOF1IKGbMF6Z4l4HUd47c">
+{% block description %}Download supported Instagram Reels, photos, videos, Stories, Highlights and audio. Explore free online image compression and resizing tools.{% endblock %}
 
-<title>Instagram Downloader - Reels, Photos, Videos & Audio | Insta Download Dr</title>
+{% block canonical %}https://instadownload-dr.onrender.com/{% endblock %}
 
-<meta name="description" content="Download authorized Instagram reels, photos, videos, stories, highlights and available audio. Preview media and download available files individually or as ZIP.">
 
-<meta name="robots" content="index, follow">
-
-<link rel="canonical" href="https://instadownload-dr.onrender.com/">
-
-<meta property="og:title" content="Insta Download Dr - Instagram Media Downloader">
-
-<meta property="og:description" content="Instagram Reels, Photos, Videos, Stories, Highlights and Audio Downloader.">
-
-<meta property="og:type" content="website">
-
-<meta property="og:url" content="https://instadownload-dr.onrender.com/">
-
-<meta name="theme-color" content="#833ab4">
+{% block structured_data %}
 
 <script type="application/ld+json">
 {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "Insta Download Dr",
-    "url": "https://instadownload-dr.onrender.com/"
+    "url": "https://instadownload-dr.onrender.com/",
+    "description": "Online Instagram media downloader and image processing tools.",
+    "inLanguage": "en"
 }
 </script>
 
-<style>
-
-:root {
-    --primary: #833ab4;
-    --secondary: #e1306c;
-    --background: #f8f6fc;
-    --surface: #ffffff;
-    --text: #20202c;
-    --muted: #666579;
-    --border: #e8e4ee;
-    --success: #15803d;
-    --danger: #dc2626;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
-    background: var(--background);
-    color: var(--text);
-    line-height: 1.6;
-}
-
-button, input, select {
-    font: inherit;
-}
-
-button, a {
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-}
-
-button {
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
-
-a {
-    color: var(--primary);
-}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-summary:focus-visible {
-    outline: 3px solid #c084fc;
-    outline-offset: 3px;
-}
-
-/* HEADER */
-
-.site-header {
-    background: #171722;
-    color: white;
-}
-
-.navbar {
-    max-width: 1150px;
-    margin: auto;
-    padding: 18px 22px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.brand {
-    color: white;
-    text-decoration: none;
-    font-size: 22px;
-    font-weight: 800;
-}
-
-.brand-icon {
-    color: #f472b6;
-    margin-right: 5px;
-}
-
-.nav-links {
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-}
-
-.nav-links a {
-    color: #eeeeee;
-    text-decoration: none;
-    font-size: 14px;
-}
-
-.nav-links a:hover {
-    color: #f9a8d4;
-}
-
-/* HERO */
-
-.hero {
-    text-align: center;
-    padding: 45px 15px 25px;
-}
-
-.hero h1 {
-    font-size: clamp(28px, 5vw, 46px);
-    line-height: 1.2;
-    margin: 0 0 12px;
-}
-
-.hero p {
-    color: var(--muted);
-    margin: 0;
-}
-
-/* MAIN CONTAINER */
-
-.container {
-    max-width: 950px;
-    margin: auto;
-    padding: 0 18px 40px;
-}
-
-.card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 28px;
-    box-shadow: 0 10px 40px #3010500a;
-}
-
-/* DOWNLOAD TABS */
-
-.tabs {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 10px;
-    margin-bottom: 24px;
-}
-
-.tab {
-    background: #f4edf9;
-    color: var(--primary);
-    border: 1px solid transparent;
-    border-radius: 12px;
-    padding: 15px 6px;
-    font-weight: bold;
-    transition: background 0.2s;
-}
-
-.tab:hover {
-    border-color: var(--primary);
-}
-
-.tab.active {
-    background: linear-gradient(
-        135deg,
-        #833ab4,
-        #e1306c
-    );
-    color: white;
-}
-
-.tab-icon {
-    display: block;
-    width: 25px;
-    height: 25px;
-    margin: 0 auto 7px;
-}
-
-.tab-icon svg {
-    width: 100%;
-    height: 100%;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    fill: none;
-}
-
-/* INPUT AREA */
-
-.input-label {
-    display: block;
-    font-weight: bold;
-    font-size: 14px;
-    margin-bottom: 8px;
-}
-
-.input-row {
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
-}
-
-.input-row input {
-    width: 100%;
-    min-width: 0;
-    padding: 15px;
-    border: 1px solid #d8d3e1;
-    border-radius: 12px;
-    background: #faf9fc;
-    font-size: 16px;
-}
-
-.paste-btn,
-.clear-btn {
-    border: none;
-    padding: 12px 16px;
-    border-radius: 12px;
-    font-weight: bold;
-}
-
-.paste-btn {
-    background: #f1e8fa;
-    color: var(--primary);
-}
-
-.clear-btn {
-    background: #fee2e2;
-    color: var(--danger);
-}
-
-.clear-btn:hover {
-    background: #dc2626;
-    color: white;
-}
-
-/* AUDIO SETTINGS */
-
-.audio-settings {
-    background: #faf8fc;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 15px;
-    margin-top: 16px;
-}
-
-.audio-settings[hidden] {
-    display: none;
-}
-
-.settings-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.setting label {
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 6px;
-}
-
-.setting select {
-    width: 100%;
-    padding: 10px;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-}
-
-.setting select:disabled {
-    opacity: 0.6;
-}
-
-.audio-note {
-    color: var(--muted);
-    font-size: 12px;
-    margin: 10px 0 0;
-}
-
-/* PERMISSION */
-
-.permission-check {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    margin-top: 16px;
-    font-size: 13px;
-    color: var(--muted);
-}
-
-.permission-check input {
-    accent-color: var(--primary);
-    margin-top: 5px;
-    flex-shrink: 0;
-}
-
-/* MAIN DOWNLOAD BUTTON */
-
-.main-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    border: none;
-    border-radius: 12px;
-    background: linear-gradient(
-        120deg,
-        #833ab4,
-        #e1306c
-    );
-    color: white;
-    font-weight: bold;
-    font-size: 17px;
-    padding: 16px;
-    margin-top: 16px;
-}
-
-.main-btn:hover {
-    filter: brightness(1.06);
-}
-
-.permission-note {
-    text-align: center;
-    color: var(--muted);
-    font-size: 12px;
-    margin: 15px 0 0;
-}
-
-/* STATUS */
-
-#status {
-    text-align: center;
-    margin-top: 18px;
-    overflow-wrap: anywhere;
-}
-
-#status:empty {
-    display: none;
-}
-
-.status-error {
-    color: var(--danger);
-}
-
-.status-success {
-    color: var(--success);
-}
-
-.status-loading {
-    color: var(--primary);
-}
-
-.status-warning {
-    color: #92400e;
-}
-
-.spinner {
-    width: 19px;
-    height: 19px;
-    border: 3px solid #ffffff60;
-    border-top-color: white;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Insta Download Dr",
+    "url": "https://instadownload-dr.onrender.com/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
     }
 }
+</script>
 
-/* MEDIA RESULTS */
+{% endblock %}
 
-#results {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(240px, 1fr));
-    gap: 15px;
-    margin-top: 20px;
-}
 
-#results:empty {
-    display: none;
-}
+{% block content %}
 
-.media-card {
-    min-width: 0;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 13px;
-    text-align: center;
-}
-
-.media-card img,
-.media-card video {
-    display: block;
-    width: 100%;
-    height: 270px;
-    object-fit: contain;
-    background: #f2f0f5;
-    border-radius: 10px;
-}
-
-.media-title {
-    margin: 12px 0 5px;
-    font-weight: bold;
-}
-
-.file-info {
-    color: var(--muted);
-    font-size: 12px;
-    margin: 4px 0 10px;
-}
-
-.download-btn {
-    display: block;
-    width: 100%;
-    background: #15803d;
-    color: white;
-    text-decoration: none;
-    text-align: center;
-    padding: 13px;
-    border: none;
-    border-radius: 10px;
-    font-weight: bold;
-    margin-top: 10px;
-}
-
-.download-btn:hover {
-    background: #166534;
-}
-
-.audio-btn {
-    background: var(--primary);
-}
-
-.audio-btn:hover {
-    background: #6b21a8;
-}
-
-.zip-btn {
-    background: #2563eb;
-}
-
-.zip-btn:hover {
-    background: #1d4ed8;
-}
-
-/* AUDIO PLAYER */
-
-.audio-box {
-    margin-top: 14px;
-    padding: 12px;
-    border: 1px solid #e9d5ff;
-    border-radius: 12px;
-    background: #faf5ff;
-}
-
-.audio-heading {
-    color: var(--primary);
-    font-weight: bold;
-    font-size: 14px;
-    margin: 0 0 10px;
-}
-
-.audio-box audio {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: 42px;
-}
-
-.audio-unavailable {
-    font-size: 12px;
-    color: var(--muted);
-    margin: 12px 0 0;
-}
-
-.audio-artwork {
-    width: 100%;
-    height: 150px;
-    border-radius: 12px;
-    background: linear-gradient(
-        135deg,
-        #833ab4,
-        #e1306c
-    );
-    color: white;
-    display: grid;
-    place-items: center;
-    font-size: 65px;
-}
-
-#downloadAll:not(:empty) {
-    margin-top: 18px;
-}
-
-#expiry {
-    text-align: center;
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 12px;
-}
-
-#expiry:empty {
-    display: none;
-}
-
-/* OTHER TOOLS */
-
-.section {
-    margin-top: 32px;
-}
-
-.section h2 {
-    text-align: center;
-    font-size: 25px;
-    margin: 0 0 20px;
-}
-
-.tools-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-}
-
-.tool-card {
-    display: block;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 22px;
-    text-align: center;
-    text-decoration: none;
-    color: var(--text);
-}
-
-.tool-card:hover {
-    border-color: var(--primary);
-}
-
-.tool-icon {
-    font-size: 30px;
-    color: var(--primary);
-}
-
-.tool-card h3 {
-    margin: 8px 0;
-}
-
-.tool-card p {
-    color: var(--muted);
-    font-size: 14px;
-    margin: 0;
-}
-
-/* INFORMATION */
-
-.info {
-    background: white;
-    padding: 25px;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-}
-
-.steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    text-align: center;
-}
-
-.step-number {
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    margin: auto;
-    border-radius: 50%;
-    background: #f1e8fa;
-    color: var(--primary);
-    font-weight: bold;
-}
-
-.steps h3 {
-    font-size: 16px;
-    margin-bottom: 5px;
-}
-
-.steps p {
-    color: var(--muted);
-    font-size: 14px;
-}
-
-.feature-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-}
-
-.feature {
-    background: #faf8fc;
-    border-radius: 10px;
-    padding: 14px;
-    font-size: 14px;
-}
-
-/* FAQ */
-
-details {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 10px;
-}
-
-summary {
-    cursor: pointer;
-    font-weight: bold;
-}
-
-details p {
-    color: var(--muted);
-    font-size: 14px;
-    margin-bottom: 0;
-}
-
-/* FOOTER */
-
-footer {
-    background: #171722;
-    color: #dedee7;
-    text-align: center;
-    padding: 35px 20px;
-}
-
-footer h2 {
-    color: white;
-    margin-top: 0;
-}
-
-.footer-links {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 16px;
-}
-
-.footer-links a {
-    color: white;
-    text-decoration: none;
-    font-size: 14px;
-}
-
-footer p {
-    font-size: 13px;
-}
-
-/* MOBILE RESPONSIVE */
-
-@media (max-width: 700px) {
-
-    .tabs {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    .navbar {
-        justify-content: center;
-        text-align: center;
-    }
-
-    .nav-links {
-        justify-content: center;
-        gap: 12px;
-    }
-
-    .hero {
-        padding-top: 30px;
-    }
-
-    .container {
-        padding-left: 12px;
-        padding-right: 12px;
-    }
-
-    .card {
-        padding: 16px;
-        border-radius: 16px;
-    }
-
-    .tab {
-        font-size: 13px;
-        padding: 12px 5px;
-    }
-
-    .input-row {
-        gap: 5px;
-    }
-
-    .input-row input {
-        padding: 12px 9px;
-    }
-
-    .paste-btn,
-    .clear-btn {
-        padding: 10px;
-    }
-
-    .steps {
-        grid-template-columns: 1fr;
-    }
-
-    .feature-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .tool-card {
-        padding: 15px 8px;
-    }
-
-    .tool-card h3 {
-        font-size: 16px;
-    }
-
-    .info {
-        padding: 18px;
-    }
-
-}
-
-@media (max-width: 350px) {
-
-    .settings-grid,
-    #results {
-        grid-template-columns: 1fr;
-    }
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    .spinner {
-        animation: none;
-    }
-
-    .tab {
-        transition: none;
-    }
-
-}
-
-</style>
-
-</head>
-
-<body>
-
-<!-- HEADER -->
-
-<header class="site-header">
-
-    <nav class="navbar" aria-label="Main navigation">
-
-        <a class="brand" href="/">
-            <span class="brand-icon">◎</span>
-            Insta Download Dr
-        </a>
-
-        <div class="nav-links">
-
-            <a href="/">Downloader</a>
-
-            <a href="/#downloader" id="audioNav">
-                Audio Downloader
-            </a>
-
-            <a href="/image-compressor">
-                Compressor
-            </a>
-
-            <a href="/image-resizer">
-                Resizer
-            </a>
-
-        </div>
-
-    </nav>
-
-</header>
-
-<!-- HERO -->
+<!-- ====================================== -->
+<!-- HERO SECTION -->
+<!-- ====================================== -->
 
 <section class="hero">
 
-    <h1 id="heroTitle">
+    <h1 class="gradient-text">
+
         Instagram Downloader
+
     </h1>
 
-    <p id="heroDescription">
-        Reels, Photos, Videos, Stories,
-        Highlights &amp; Audio
+    <p>
+
+        Download available Instagram Reels, Photos,
+        Videos, Stories, Highlights and Audio.
+
+    </p>
+
+    <p class="muted">
+
+        Free Online Tools · No Registration ·
+        No Instagram Password Required
+
     </p>
 
 </section>
 
-<main class="container">
 
+<!-- ====================================== -->
 <!-- MAIN DOWNLOADER -->
+<!-- ====================================== -->
 
-<section class="card"
-    id="downloader"
-    aria-label="Instagram downloader">
+<div class="container">
 
-    <div class="tabs">
+    <section class="downloader-card"
+             aria-label="Instagram downloader">
 
-        <!-- REELS -->
 
-        <button type="button"
-            class="tab active"
-            data-type="Reel"
-            aria-pressed="true">
+        <!-- DOWNLOAD TABS -->
 
-            <span class="tab-icon" aria-hidden="true">
+        <div class="tool-tabs"
+             role="group"
+             aria-label="Select media type">
 
-                <svg viewBox="0 0 24 24">
-                    <rect x="3" y="3"
-                        width="18" height="18" rx="4"/>
-                    <path d="M3 9h18M8 3l4 6M15 3l4 6"/>
-                    <path d="M10 12l5 3-5 3z"/>
-                </svg>
+            <button type="button"
+                    class="tab-btn active"
+                    data-download-type="Reel"
+                    aria-pressed="true">
 
-            </span>
-
-            Reels
-
-        </button>
-
-        <!-- PHOTOS -->
-
-        <button type="button"
-            class="tab"
-            data-type="Post"
-            aria-pressed="false">
-
-            <span class="tab-icon" aria-hidden="true">
-
-                <svg viewBox="0 0 24 24">
-                    <rect x="3" y="3"
-                        width="18" height="18" rx="3"/>
-                    <circle cx="8" cy="8" r="2"/>
-                    <path d="M3 17l5-5 4 4 4-6 5 7"/>
-                </svg>
-
-            </span>
-
-            Photos
-
-        </button>
-
-        <!-- VIDEOS -->
-
-        <button type="button"
-            class="tab"
-            data-type="Video"
-            aria-pressed="false">
-
-            <span class="tab-icon" aria-hidden="true">
-
-                <svg viewBox="0 0 24 24">
-                    <rect x="3" y="5"
-                        width="18" height="14" rx="3"/>
-                    <path d="M10 9l5 3-5 3z"/>
-                </svg>
-
-            </span>
-
-            Videos
-
-        </button>
-
-        <!-- STORIES -->
-
-        <button type="button"
-            class="tab"
-            data-type="Story"
-            aria-pressed="false">
-
-            <span class="tab-icon" aria-hidden="true">
-
-                <svg viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="9"
-                        stroke-dasharray="4 3"/>
-                    <path d="M12 7v5l3 2"/>
-                </svg>
-
-            </span>
-
-            Stories
-
-        </button>
-
-        <!-- HIGHLIGHTS -->
-
-        <button type="button"
-            class="tab"
-            data-type="Highlight"
-            aria-pressed="false">
-
-            <span class="tab-icon" aria-hidden="true">
-
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 3l2.8 5.7
-                        6.2.9-4.5 4.4
-                        1.1 6.2-5.6-2.9
-                        -5.6 2.9 1.1-6.2
-                        L3 9.6l6.2-.9z"/>
-                </svg>
-
-            </span>
-
-            Highlights
-
-        </button>
-
-        <!-- AUDIO -->
-
-        <button type="button"
-            class="tab"
-            data-type="Audio"
-            aria-pressed="false">
-
-            <span class="tab-icon" aria-hidden="true">
-
-                <svg viewBox="0 0 24 24">
-                    <path d="M9 18V5l12-2v13"/>
-                    <ellipse cx="6" cy="18"
-                        rx="3" ry="2.5"/>
-                    <ellipse cx="18" cy="16"
-                        rx="3" ry="2.5"/>
-                </svg>
-
-            </span>
-
-            Audio
-
-        </button>
-
-    </div>
-
-    <!-- INPUT FORM -->
-
-    <form id="downloadForm" novalidate>
-
-        <label for="url" class="input-label">
-            Instagram media link
-        </label>
-
-        <div class="input-row">
-
-            <input
-                id="url"
-                type="text"
-                inputmode="url"
-                autocomplete="off"
-                spellcheck="false"
-                maxlength="2048"
-                placeholder="Paste Instagram reel link">
-
-            <button
-                type="button"
-                id="pasteButton"
-                class="paste-btn">
-
-                Paste
+                Reels
 
             </button>
 
-            <button
-                type="button"
-                id="clearButton"
-                class="clear-btn"
-                aria-label="Clear link">
+            <button type="button"
+                    class="tab-btn"
+                    data-download-type="Post"
+                    aria-pressed="false">
 
-                ✕
+                Photos
+
+            </button>
+
+            <button type="button"
+                    class="tab-btn"
+                    data-download-type="Video"
+                    aria-pressed="false">
+
+                Videos
+
+            </button>
+
+            <button type="button"
+                    class="tab-btn"
+                    data-download-type="Story"
+                    aria-pressed="false">
+
+                Stories
+
+            </button>
+
+            <button type="button"
+                    class="tab-btn"
+                    data-download-type="Highlight"
+                    aria-pressed="false">
+
+                Highlights
+
+            </button>
+
+            <button type="button"
+                    class="tab-btn"
+                    data-download-type="Audio"
+                    aria-pressed="false">
+
+                Audio
 
             </button>
 
         </div>
 
-        <!-- INCLUDE AUDIO -->
 
-        <label class="permission-check">
+        <!-- DOWNLOAD FORM -->
 
-            <input
-                type="checkbox"
-                id="includeAudio"
-                checked>
+        <form id="downloadForm"
+              method="post"
+              data-default-type="Reel"
+              novalidate>
 
-            <span>
-                Include separate audio download
-                when audio is available.
-            </span>
+            <div class="form-group">
 
-        </label>
+                <label for="instagramUrl"
+                       class="form-label">
 
-        <!-- AUDIO FORMAT AND QUALITY -->
+                    Instagram Media Link
 
-        <div class="audio-settings"
-            id="audioSettings">
+                </label>
 
-            <div class="settings-grid">
+                <div class="url-input-group">
 
-                <div class="setting">
+                    <input type="text"
+                           inputmode="url"
+                           id="instagramUrl"
+                           placeholder="Paste Instagram Reel link here..."
+                           maxlength="2048"
+                           autocomplete="off"
+                           autocapitalize="none"
+                           spellcheck="false"
+                           aria-describedby="urlHelp"
+                           required>
 
-                    <label for="audioFormat">
-                        Audio Format
-                    </label>
+                    <button type="button"
+                            id="pasteBtn"
+                            class="paste-btn">
 
-                    <select id="audioFormat">
+                        Paste
 
-                        <option value="mp3">
-                            MP3
-                        </option>
+                    </button>
 
-                        <option value="m4a">
-                            M4A
-                        </option>
+                    <button type="button"
+                            id="clearBtn"
+                            class="clear-btn">
 
-                    </select>
+                        Clear
 
-                </div>
-
-                <div class="setting">
-
-                    <label for="audioQuality">
-                        MP3 Output Bitrate
-                    </label>
-
-                    <select id="audioQuality">
-
-                        <option value="128">
-                            128 kbps
-                        </option>
-
-                        <option value="192" selected>
-                            192 kbps
-                        </option>
-
-                        <option value="320">
-                            320 kbps
-                        </option>
-
-                    </select>
+                    </button>
 
                 </div>
+
+                <p id="urlHelp"
+                   class="help-text">
+
+                    Paste an accessible Instagram media link.
+                    Private or restricted content is not supported.
+
+                </p>
 
             </div>
 
-            <p class="audio-note" id="audioNote">
 
-                Higher output bitrate does not
-                improve the original audio quality.
+            <!-- AUDIO OPTIONS -->
+
+            <section class="audio-options">
+
+                <h3>
+
+                    Audio Download Options
+
+                </h3>
+
+                <label class="check-row">
+
+                    <input type="checkbox"
+                           id="includeAudio"
+                           checked>
+
+                    <span>
+
+                        Include separate audio download
+                        when available
+
+                    </span>
+
+                </label>
+
+                <div id="audioSettings">
+
+                    <div class="settings-grid">
+
+                        <div class="form-group">
+
+                            <label for="audioFormat">
+
+                                Audio Format
+
+                            </label>
+
+                            <select id="audioFormat">
+
+                                <option value="mp3"
+                                        selected>
+
+                                    MP3
+
+                                </option>
+
+                                <option value="m4a">
+
+                                    M4A (AAC)
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="audioQuality">
+
+                                MP3 Quality
+
+                            </label>
+
+                            <select id="audioQuality">
+
+                                <option value="128">
+
+                                    128 kbps
+
+                                </option>
+
+                                <option value="192"
+                                        selected>
+
+                                    192 kbps
+
+                                </option>
+
+                                <option value="320">
+
+                                    320 kbps
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <p class="audio-note">
+
+                        Audio extraction depends on the
+                        availability of a supported audio stream.
+
+                        Higher bitrate does not restore
+                        lost source quality.
+
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- DOWNLOAD PERMISSION -->
+
+            <div class="permission-box">
+
+                <label for="permissionConfirmed">
+
+                    <input type="checkbox"
+                           id="permissionConfirmed"
+                           required>
+
+                    <span>
+
+                        I confirm that I own this content
+                        or have permission or another lawful
+                        right to download it.
+
+                    </span>
+
+                </label>
+
+            </div>
+
+
+            <!-- DOWNLOAD BUTTON -->
+
+            <button type="submit"
+                    id="downloadBtn"
+                    class="main-btn"
+                    disabled>
+
+                Download Media
+
+            </button>
+
+
+            <!-- LOADING STATE -->
+
+            <div id="loadingBox"
+                 class="loading-box"
+                 hidden>
+
+                <div class="progress-track progress-indeterminate"
+                     role="progressbar"
+                     aria-label="Processing media">
+
+                    <div class="progress-fill"></div>
+
+                </div>
+
+                <p class="muted">
+
+                    Processing your media.
+                    Please wait...
+
+                </p>
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div id="status"
+                 class="status"
+                 role="status"
+                 aria-live="polite"
+                 aria-atomic="true"
+                 hidden>
+
+            </div>
+
+        </form>
+
+
+        <!-- DOWNLOAD RESULTS -->
+
+        <section id="results"
+                 class="result-section"
+                 aria-label="Download results"
+                 hidden>
+
+        </section>
+
+
+        <!-- FILE EXPIRY -->
+
+        <p id="expiryNote"
+           class="expiry-note"
+           hidden>
+
+        </p>
+
+
+        <noscript>
+
+            <p class="alert-warning">
+
+                JavaScript is required to use
+                the Instagram downloader.
+
+                Please enable JavaScript in your browser.
 
             </p>
 
-        </div>
+        </noscript>
 
-        <!-- CONTENT PERMISSION -->
+    </section>
 
-        <label class="permission-check">
+</div>
 
-            <input type="checkbox" id="permission">
 
-            <span>
+<!-- ====================================== -->
+<!-- INSTAGRAM TOOLS -->
+<!-- ====================================== -->
 
-                I own this content or have permission
-                to download it.
+<section class="container section">
 
-            </span>
+    <h2 class="section-title">
 
-        </label>
+        Instagram Download Tools
 
-        <button
-            type="submit"
-            id="downloadButton"
-            class="main-btn">
+    </h2>
 
-            Get Download Link
+    <p class="section-description">
 
-        </button>
-
-    </form>
-
-    <p class="permission-note">
-
-        No Instagram password required.
-        Media and audio availability depend on
-        Instagram access restrictions.
+        Choose the right tool for your Instagram media.
 
     </p>
 
-    <!-- RESULTS -->
+    <div class="tools-grid">
 
-    <div id="status"
-        role="status"
-        aria-live="polite"></div>
 
-    <div id="results"></div>
+        <a href="/instagram-reels-downloader"
+           class="tool-card">
 
-    <div id="downloadAll"></div>
+            <div class="feature-icon"
+                 aria-hidden="true">
 
-    <div id="expiry"></div>
+                ▶
+
+            </div>
+
+            <h3>Reels Downloader</h3>
+
+            <p>
+
+                Download available Instagram Reels
+                with optional separate audio extraction.
+
+            </p>
+
+        </a>
+
+
+        <a href="/instagram-photo-downloader"
+           class="tool-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ▧
+
+            </div>
+
+            <h3>Photo Downloader</h3>
+
+            <p>
+
+                Save supported Instagram photos
+                and multiple-image posts.
+
+            </p>
+
+        </a>
+
+
+        <a href="/instagram-video-downloader"
+           class="tool-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ▷
+
+            </div>
+
+            <h3>Video Downloader</h3>
+
+            <p>
+
+                Preview and download accessible
+                Instagram video media.
+
+            </p>
+
+        </a>
+
+
+        <a href="/instagram-story-downloader"
+           class="tool-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ◉
+
+            </div>
+
+            <h3>Story Downloader</h3>
+
+            <p>
+
+                Download supported Story photos
+                and videos when available.
+
+            </p>
+
+        </a>
+
+
+        <a href="/instagram-highlights-downloader"
+           class="tool-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ☆
+
+            </div>
+
+            <h3>Highlights Downloader</h3>
+
+            <p>
+
+                Save accessible and supported
+                Instagram Highlight media.
+
+            </p>
+
+        </a>
+
+
+        <a href="/instagram-audio-downloader"
+           class="tool-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ♫
+
+            </div>
+
+            <h3>Audio Downloader</h3>
+
+            <p>
+
+                Extract available Instagram audio
+                in MP3 or M4A format.
+
+            </p>
+
+        </a>
+
+
+        <a href="/instagram-carousel-downloader"
+           class="tool-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ▤
+
+            </div>
+
+            <h3>Carousel Downloader</h3>
+
+            <p>
+
+                Download available photos and videos
+                from multiple-item Instagram posts.
+
+            </p>
+
+        </a>
+
+    </div>
 
 </section>
 
-<!-- OTHER TOOLS -->
 
-<section class="section">
+<!-- ====================================== -->
+<!-- IMAGE TOOLS -->
+<!-- ====================================== -->
 
-    <h2>Free Image Tools</h2>
+<section class="container section">
+
+    <h2 class="section-title">
+
+        Free Online Image Tools
+
+    </h2>
+
+    <p class="section-description">
+
+        Compress and resize your images directly
+        in your browser.
+
+    </p>
 
     <div class="tools-grid">
 
-        <a href="/image-compressor"
-            class="tool-card">
 
-            <div class="tool-icon">⇲</div>
+        <a href="/image-compressor"
+           class="tool-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ⇲
+
+            </div>
 
             <h3>Image Compressor</h3>
 
-            <p>Reduce image file size online.</p>
+            <p>
+
+                Reduce image file size using
+                adjustable quality and target-size options.
+
+                Supports JPG, PNG and WebP.
+
+            </p>
 
         </a>
 
-        <a href="/image-resizer"
-            class="tool-card">
 
-            <div class="tool-icon">⛶</div>
+        <a href="/image-resizer"
+           class="tool-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">
+
+                ↔
+
+            </div>
 
             <h3>Image Resizer</h3>
 
-            <p>Change image dimensions online.</p>
+            <p>
+
+                Resize images using custom dimensions,
+                percentage controls and social media presets.
+
+            </p>
 
         </a>
 
@@ -1188,1811 +670,727 @@ footer p {
 
 </section>
 
+
+<!-- ====================================== -->
 <!-- HOW TO DOWNLOAD -->
+<!-- ====================================== -->
 
-<section class="section info">
+<section class="container section">
 
-    <h2>How to Download Instagram Media?</h2>
+    <h2 class="section-title">
 
-    <div class="steps">
+        How to Download Instagram Media
 
-        <div>
+    </h2>
+
+    <div class="steps-grid">
+
+
+        <article class="step-card">
 
             <div class="step-number">1</div>
 
-            <h3>Copy Link</h3>
+            <h3>Copy the Link</h3>
 
             <p>
-                Copy the link to your authorized
-                Instagram content.
+
+                Open Instagram and copy the share link
+                of content you are authorized to download.
+
             </p>
 
-        </div>
+        </article>
 
-        <div>
+
+        <article class="step-card">
 
             <div class="step-number">2</div>
 
-            <h3>Paste Link</h3>
+            <h3>Paste and Process</h3>
 
             <p>
-                Select your media type and
-                preferred audio format.
+
+                Select a media type, paste the link,
+                choose your audio preferences and
+                confirm your download permission.
+
             </p>
 
-        </div>
+        </article>
 
-        <div>
+
+        <article class="step-card">
 
             <div class="step-number">3</div>
 
-            <h3>Download</h3>
+            <h3>Download Available Files</h3>
 
             <p>
-                Preview and save the available
-                media or audio files.
+
+                Preview and save available media
+                or separate audio files to your device.
+
             </p>
 
-        </div>
+        </article>
 
     </div>
 
 </section>
 
-<!-- FEATURES -->
 
-<section class="section info">
+<!-- ====================================== -->
+<!-- WEBSITE FEATURES -->
+<!-- ====================================== -->
 
-    <h2>Instagram Downloader Features</h2>
+<section class="container section">
 
-    <div class="feature-grid">
+    <h2 class="section-title">
 
-        <div class="feature">
-            ✓ Reel Download
-        </div>
+        Why Use Insta Download Dr?
 
-        <div class="feature">
-            ✓ Photo Download
-        </div>
+    </h2>
 
-        <div class="feature">
-            ✓ Video Download
-        </div>
+    <div class="features-grid">
 
-        <div class="feature">
-            ✓ Available Story Download
-        </div>
 
-        <div class="feature">
-            ✓ Available Highlights Download
-        </div>
+        <article class="feature-card">
 
-        <div class="feature">
-            ✓ MP3 and M4A Audio Options
-        </div>
+            <div class="feature-icon"
+                 aria-hidden="true">↓</div>
 
-        <div class="feature">
-            ✓ Photo and Video Preview
-        </div>
+            <h3>Simple Downloads</h3>
 
-        <div class="feature">
-            ✓ Audio Preview Player
-        </div>
+            <p>
 
-        <div class="feature">
-            ✓ Carousel Media Support
-        </div>
+                An easy-to-use interface for
+                supported Instagram media.
 
-        <div class="feature">
-            ✓ Multiple Media ZIP Download
-        </div>
+            </p>
 
-        <div class="feature">
-            ✓ Mobile-Friendly Design
-        </div>
+        </article>
 
-        <div class="feature">
-            ✓ No Instagram Password Required
-        </div>
+
+        <article class="feature-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">♫</div>
+
+            <h3>Separate Audio</h3>
+
+            <p>
+
+                Download available audio in MP3
+                or M4A when extraction succeeds.
+
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">▤</div>
+
+            <h3>Multiple Media Files</h3>
+
+            <p>
+
+                Save individual files or available
+                ZIP archives from supported posts.
+
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">✓</div>
+
+            <h3>No Account Password</h3>
+
+            <p>
+
+                We do not ask for your Instagram
+                username or account password.
+
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">▯</div>
+
+            <h3>Mobile Friendly</h3>
+
+            <p>
+
+                Access online tools using supported
+                mobile and desktop browsers.
+
+            </p>
+
+        </article>
+
+
+        <article class="feature-card">
+
+            <div class="feature-icon"
+                 aria-hidden="true">◈</div>
+
+            <h3>Privacy Preferences</h3>
+
+            <p>
+
+                Manage optional analytics through
+                our Cookie Preferences settings.
+
+            </p>
+
+        </article>
 
     </div>
 
 </section>
 
-<!-- FAQ -->
 
-<section class="section">
+<!-- ====================================== -->
+<!-- HOMEPAGE SEO CONTENT -->
+<!-- ====================================== -->
 
-    <h2>Frequently Asked Questions</h2>
+<section class="container">
 
-    <details>
+    <article class="seo-content">
 
-        <summary>
-            Is Insta Download Dr free?
-        </summary>
+        <h2>
 
-        <p>
-            Yes. Available media and image tools
-            can be used without a subscription.
-        </p>
+            Free Online Instagram Downloader
 
-    </details>
-
-    <details>
-
-        <summary>
-            Can I download Instagram audio separately?
-        </summary>
+        </h2>
 
         <p>
-            When an authorized media source contains
-            an accessible audio track, separate audio
-            download options can be provided.
+
+            Insta Download Dr is an independent website
+            providing tools for authorized Instagram
+            media downloads and online image processing.
+
+            Our tools help users save supported and
+            accessible media through their web browsers.
+
         </p>
 
-    </details>
+        <h3>
 
-    <details>
+            Download Instagram Reels and Videos
 
-        <summary>
-            Can I download Instagram reels as MP3?
-        </summary>
+        </h3>
 
         <p>
-            Available audio tracks from authorized
-            reels can be converted to MP3 when
-            audio conversion is supported.
+
+            The Instagram Reels and Video Downloader
+            tools allow users to process supported
+            media links and save available video files.
+
+            Video quality and format depend on the
+            source and extraction support.
+
         </p>
 
-    </details>
+        <h3>
 
-    <details>
+            Save Instagram Photos and Carousel Posts
 
-        <summary>
-            Can I download music from Instagram photos?
-        </summary>
+        </h3>
 
         <p>
-            Ordinary photos do not contain audio.
-            Music associated with photo posts may not
-            be available as a downloadable audio stream.
+
+            Supported Instagram posts may contain
+            individual photos or multiple media items.
+
+            Available files can be downloaded individually
+            or through ZIP archives when provided.
+
         </p>
 
-    </details>
+        <h3>
 
-    <details>
+            Instagram Audio Downloader
 
-        <summary>
-            Can I download Instagram highlights?
-        </summary>
+        </h3>
 
         <p>
-            Highlight availability depends on public
-            access restrictions and whether the
-            media source can be retrieved.
+
+            Our audio downloader attempts to extract
+            available audio from supported Instagram
+            media in MP3 or M4A format.
+
+            MP3 output options include 128, 192
+            and 320 kbps.
+
         </p>
-
-    </details>
-
-    <details>
-
-        <summary>
-            Can I download private Instagram content?
-        </summary>
 
         <p>
-            No. This service does not bypass private
-            accounts or restricted content.
+
+            Audio availability depends on the source.
+            Ordinary photos may not contain an audio
+            stream, and music attached to photo posts
+            may not be accessible.
+
         </p>
 
-    </details>
+        <h3>
 
-    <details>
+            Instagram Stories and Highlights
 
-        <summary>
-            Does 320 kbps improve audio quality?
-        </summary>
+        </h3>
 
         <p>
-            No. A higher output bitrate does not restore
-            quality that was lost in the original audio.
+
+            Story and Highlight downloads depend on
+            media availability and Instagram access
+            restrictions.
+
+            Some publicly visible content may still
+            be unavailable through automated extraction.
+
         </p>
 
-    </details>
+        <h3>
 
-    <details>
+            Online Image Compression and Resizing
 
-        <summary>
-            Can I download multiple media files?
-        </summary>
+        </h3>
 
         <p>
-            Available carousel items can be downloaded
-            individually or together when ZIP downloads
-            are supported.
+
+            In addition to Instagram media tools,
+            Insta Download Dr provides browser-based
+            image compression and resizing.
+
+            These image tools process selected images
+            locally in supported browsers.
+
         </p>
 
-    </details>
-
-    <details>
-
-        <summary>
-            How long are download links available?
-        </summary>
-
-        <p>
-            Download links are intended to remain
-            available for up to 10 minutes.
-            Server restarts may remove files earlier.
-        </p>
-
-    </details>
-
-    <details>
-
-        <summary>
-            Is downloading Instagram content allowed?
-        </summary>
-
-        <p>
-            Only download content you own or have
-            permission to download. Respect copyright,
-            privacy and applicable platform terms.
-        </p>
-
-    </details>
+    </article>
 
 </section>
 
-</main>
 
-<!-- FOOTER -->
+<!-- ====================================== -->
+<!-- SUPPORTED FORMATS -->
+<!-- ====================================== -->
 
-<footer>
+<section class="container">
 
-    <h2>Insta Download Dr</h2>
+    <article class="content-section">
 
-    <p>Free Instagram Media and Image Tools</p>
+        <h2>Supported Media Formats</h2>
 
-    <nav class="footer-links"
-        aria-label="Footer navigation">
+        <div class="table-wrapper">
 
-        <a href="/">Home</a>
+            <table>
 
-        <a href="/about">About Us</a>
+                <thead>
 
-        <a href="/privacy">Privacy Policy</a>
+                    <tr>
 
-        <a href="/contact">Contact Us</a>
+                        <th scope="col">Media Type</th>
 
-        <a href="/terms">Terms &amp; Conditions</a>
+                        <th scope="col">Possible Formats</th>
 
-        <a href="/dmca">Copyright Policy</a>
+                    </tr>
 
-    </nav>
+                </thead>
 
-    <p>© 2026 Insta Download Dr</p>
+                <tbody>
 
-    <p>Not affiliated with Instagram or Meta.</p>
+                    <tr>
 
-    <p>Respect copyright and content ownership.</p>
+                        <td>Reels and Videos</td>
 
-</footer>
+                        <td>MP4, WebM</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Photos</td>
+
+                        <td>JPG, PNG, WebP</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Audio</td>
+
+                        <td>MP3, M4A</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Stories and Highlights</td>
+
+                        <td>Supported image and video formats</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Multiple Media Files</td>
+
+                        <td>ZIP</td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p>
+
+            Formats depend on source availability,
+            extraction compatibility and server limits.
+
+        </p>
+
+    </article>
+
+</section>
+
+
+<!-- ====================================== -->
+<!-- FAQ SECTION -->
+<!-- ====================================== -->
+
+<section class="container section">
+
+    <div class="faq-section">
+
+        <h2 class="section-title">
+
+            Frequently Asked Questions
+
+        </h2>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Is Insta Download Dr free?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                Yes. Our current online tools
+                are available without a usage fee.
+
+                Server processing and rate limits apply.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                How do I download Instagram Reels?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                Copy an authorized Reel link,
+                paste it into the downloader,
+                confirm permission and select Download.
+
+                Available media will be displayed
+                when processing succeeds.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Can I download Instagram audio separately?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                Yes, when a supported audio stream
+                can be extracted successfully.
+
+                Choose MP3 or M4A in the audio settings.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Can I download multiple photos from one post?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                Supported carousel posts may return
+                multiple images or videos.
+
+                Individual downloads and ZIP archives
+                may be available.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Can I download private Instagram content?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                No. We do not bypass private-account
+                restrictions or authentication requirements.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Why are some Stories or Highlights unavailable?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                Stories may expire, and Highlights may
+                require authentication or use unsupported
+                media formats.
+
+                Availability is not guaranteed.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Does the website store downloaded files?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                Instagram media is temporarily processed
+                on the server.
+
+                Download links normally expire after
+                approximately ten minutes.
+
+                Temporary files are removed through
+                scheduled cleanup.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Are my images uploaded when using image tools?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                Our Image Compressor and Image Resizer
+                process selected images locally
+                in supported browsers.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Can I disable Google Analytics?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                Yes. Use the Cookie Preferences button
+                to reject or withdraw optional analytics
+                consent.
+
+            </p>
+
+        </details>
+
+
+        <details class="faq-item">
+
+            <summary>
+
+                Is Insta Download Dr affiliated with Instagram?
+
+            </summary>
+
+            <p class="faq-answer">
+
+                No. Insta Download Dr is an independent
+                website and is not affiliated with
+                Instagram or Meta.
+
+            </p>
+
+        </details>
+
+    </div>
+
+</section>
+
+
+<!-- ====================================== -->
+<!-- RESPONSIBLE USE -->
+<!-- ====================================== -->
+
+<section class="container">
+
+    <article class="content-section">
+
+        <h2>Responsible Use</h2>
+
+        <p>
+
+            Download only content that you own
+            or have permission or another lawful
+            right to download.
+
+            Respect copyright, privacy and applicable
+            platform terms.
+
+        </p>
+
+        <p>
+
+            For more information, please read our
+
+            <a href="/privacy">Privacy Policy</a>,
+
+            <a href="/terms">Terms and Conditions</a>
+
+            and
+
+            <a href="/dmca">Copyright Policy</a>.
+
+        </p>
+
+        <p>
+
+            Need help?
+
+            <a href="/contact">Contact us</a>.
+
+        </p>
+
+    </article>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='downloader.js') }}"
+        defer>
+</script>
 
 <script>
+document.addEventListener("DOMContentLoaded", function () {
 
-"use strict";
+    const tabs = document.querySelectorAll(
+        "[data-download-type]"
+    );
 
-/* ELEMENTS */
+    const downloadButton = document.getElementById(
+        "downloadBtn"
+    );
 
-const urlInput =
-    document.getElementById("url");
+    function updateTabAccessibility() {
 
-const statusBox =
-    document.getElementById("status");
-
-const results =
-    document.getElementById("results");
-
-const downloadAll =
-    document.getElementById("downloadAll");
-
-const expiryBox =
-    document.getElementById("expiry");
-
-const button =
-    document.getElementById("downloadButton");
-
-const permission =
-    document.getElementById("permission");
-
-const includeAudio =
-    document.getElementById("includeAudio");
-
-const audioSettings =
-    document.getElementById("audioSettings");
-
-const audioFormat =
-    document.getElementById("audioFormat");
-
-const audioQuality =
-    document.getElementById("audioQuality");
-
-const audioNote =
-    document.getElementById("audioNote");
-
-const heroTitle =
-    document.getElementById("heroTitle");
-
-const heroDescription =
-    document.getElementById("heroDescription");
-
-let selectedType = "Reel";
-
-let activeController = null;
-
-let requestVersion = 0;
-
-let expiryTimer = null;
-
-
-/* TAB CONFIGURATION */
-
-const tabConfig = {
-
-    Reel: {
-
-        title: "Instagram Reels Downloader",
-
-        description:
-            "Download available reels and separate audio.",
-
-        placeholder:
-            "Paste Instagram reel link"
-
-    },
-
-    Post: {
-
-        title: "Instagram Photo Downloader",
-
-        description:
-            "Download available photos and carousel media.",
-
-        placeholder:
-            "Paste Instagram photo or post link"
-
-    },
-
-    Video: {
-
-        title: "Instagram Video Downloader",
-
-        description:
-            "Download available videos and separate audio.",
-
-        placeholder:
-            "Paste Instagram video link"
-
-    },
-
-    Story: {
-
-        title: "Instagram Story Downloader",
-
-        description:
-            "Download available authorized story media.",
-
-        placeholder:
-            "Paste Instagram story link"
-
-    },
-
-    Highlight: {
-
-        title: "Instagram Highlights Downloader",
-
-        description:
-            "Download available highlight media and audio.",
-
-        placeholder:
-            "Paste Instagram highlight link"
-
-    },
-
-    Audio: {
-
-        title: "Instagram Audio Downloader",
-
-        description:
-            "Extract available audio in MP3 or M4A format.",
-
-        placeholder:
-            "Paste Instagram reel, video or audio link"
-
-    }
-
-};
-
-
-/* STATUS */
-
-function setStatus(message, type) {
-
-    statusBox.textContent = message;
-
-    statusBox.className = "status-" + type;
-
-}
-
-
-/* RESET RESULTS */
-
-function resetResults() {
-
-    results.querySelectorAll("audio, video")
-        .forEach(media => {
-
-            media.pause();
-
-            media.removeAttribute("src");
-
-            media.load();
-
-        });
-
-    results.replaceChildren();
-
-    downloadAll.replaceChildren();
-
-    expiryBox.textContent = "";
-
-    clearInterval(expiryTimer);
-
-    expiryTimer = null;
-
-}
-
-
-/* AUDIO SETTINGS */
-
-function updateAudioSettings() {
-
-    const audioOnly = selectedType === "Audio";
-
-    if (audioOnly) {
-
-        includeAudio.checked = true;
-
-    }
-
-    includeAudio.disabled = audioOnly;
-
-    audioSettings.hidden =
-        !includeAudio.checked && !audioOnly;
-
-    audioQuality.disabled =
-        audioFormat.value === "m4a";
-
-    audioNote.textContent =
-        audioFormat.value === "m4a"
-
-        ? "M4A uses the available audio source when compatible."
-
-        : "Higher output bitrate does not improve the original audio quality.";
-
-}
-
-includeAudio.addEventListener(
-    "change",
-    updateAudioSettings
-);
-
-audioFormat.addEventListener(
-    "change",
-    updateAudioSettings
-);
-
-
-/* SELECT DOWNLOAD TYPE */
-
-function selectType(type) {
-
-    if (!tabConfig[type]) {
-        return;
-    }
-
-    if (activeController) {
-
-        requestVersion++;
-
-        activeController.abort();
-
-        activeController = null;
-
-    }
-
-    selectedType = type;
-
-    document.querySelectorAll(".tab")
-        .forEach(tab => {
-
-            const active =
-                tab.dataset.type === type;
-
-            tab.classList.toggle(
-                "active",
-                active
-            );
+        tabs.forEach(function (tab) {
 
             tab.setAttribute(
                 "aria-pressed",
-                String(active)
+                tab.classList.contains("active")
+                    ? "true"
+                    : "false"
             );
 
         });
 
-    const config = tabConfig[type];
+    }
 
-    heroTitle.textContent = config.title;
+    tabs.forEach(function (tab) {
 
-    heroDescription.textContent =
-        config.description;
-
-    urlInput.placeholder =
-        config.placeholder;
-
-    resetResults();
-
-    setStatus("", "loading");
-
-    button.disabled = false;
-
-    button.textContent =
-        type === "Audio"
-
-        ? "Get Audio Download Link"
-
-        : "Get Download Link";
-
-    updateAudioSettings();
-
-}
-
-document.querySelectorAll(".tab")
-    .forEach(tab => {
-
-        tab.addEventListener("click", () => {
-
-            selectType(tab.dataset.type);
-
-        });
+        tab.addEventListener(
+            "click",
+            updateTabAccessibility
+        );
 
     });
 
+    updateTabAccessibility();
 
-/* AUDIO NAVIGATION */
+    if (downloadButton) {
 
-document.getElementById("audioNav")
-    .addEventListener("click", event => {
-
-        event.preventDefault();
-
-        selectType("Audio");
-
-        document.getElementById("downloader")
-            .scrollIntoView();
-
-        urlInput.focus();
-
-    });
-
-
-/* PASTE LINK */
-
-document.getElementById("pasteButton")
-    .addEventListener("click", async () => {
-
-        try {
-
-            const text =
-                await navigator.clipboard.readText();
-
-            urlInput.value =
-                text.trim().slice(0, 2048);
-
-            urlInput.focus();
-
-        } catch {
-
-            setStatus(
-                "Please paste the link manually.",
-                "warning"
-            );
-
-            urlInput.focus();
-
-        }
-
-    });
-
-
-/* CLEAR BUTTON */
-
-document.getElementById("clearButton")
-    .addEventListener("click", () => {
-
-        requestVersion++;
-
-        if (activeController) {
-
-            activeController.abort();
-
-            activeController = null;
-
-        }
-
-        urlInput.value = "";
-
-        permission.checked = false;
-
-        resetResults();
-
-        setStatus("", "loading");
-
-        button.disabled = false;
-
-        button.textContent =
-            selectedType === "Audio"
-
-            ? "Get Audio Download Link"
-
-            : "Get Download Link";
-
-        urlInput.focus();
-
-    });
-
-
-/* VALIDATE SERVER MEDIA PATH */
-
-function safeMediaPath(value, route) {
-
-    if (typeof value !== "string") {
-
-        return null;
+        downloadButton.disabled = false;
 
     }
 
-    const pattern = new RegExp(
-
-        "^/" + route +
-
-        "/[a-f0-9]{32}" +
-
-        "(?:-[0-9]+)?" +
-
-        "(?:-audio)?" +
-
-        "\\.(jpg|jpeg|png|webp|mp4|webm|mp3|m4a|zip)$"
-
-    );
-
-    return pattern.test(value)
-
-        ? value
-
-        : null;
-
-}
-
-
-/* FILE SIZE */
-
-function formatFileSize(bytes) {
-
-    const size = Number(bytes);
-
-    if (!Number.isFinite(size) || size <= 0) {
-
-        return "";
-
-    }
-
-    if (size < 1024) {
-
-        return size + " B";
-
-    }
-
-    if (size < 1024 * 1024) {
-
-        return (size / 1024).toFixed(1) + " KB";
-
-    }
-
-    return (
-        size / (1024 * 1024)
-    ).toFixed(2) + " MB";
-
-}
-
-
-/* FILE FORMAT */
-
-function getFileFormat(url) {
-
-    if (typeof url !== "string") {
-
-        return "";
-
-    }
-
-    const extension =
-        url.split(".").pop().toUpperCase();
-
-    return extension === "JPEG"
-
-        ? "JPG"
-
-        : extension;
-
-}
-
-
-/* DOWNLOAD BUTTON CREATION */
-
-function createDownloadLink(
-    url,
-    label,
-    extraClass = ""
-) {
-
-    const safeUrl =
-        safeMediaPath(url, "media");
-
-    if (!safeUrl) {
-
-        return null;
-
-    }
-
-    const link =
-        document.createElement("a");
-
-    link.href = safeUrl;
-
-    link.className =
-        "download-btn" +
-        (extraClass ? " " + extraClass : "");
-
-    link.textContent = label;
-
-    return link;
-
-}
-
-
-/* AUDIO PREVIEW */
-
-function createAudioBox(audio) {
-
-    if (!audio || typeof audio !== "object") {
-
-        return null;
-
-    }
-
-    const downloadUrl =
-        safeMediaPath(
-            audio.download_url,
-            "media"
-        );
-
-    if (
-        !downloadUrl ||
-        !/\.(mp3|m4a)$/.test(downloadUrl)
-    ) {
-
-        return null;
-
-    }
-
-    const box =
-        document.createElement("div");
-
-    box.className = "audio-box";
-
-    const heading =
-        document.createElement("p");
-
-    heading.className = "audio-heading";
-
-    heading.textContent = "Audio Download";
-
-    box.appendChild(heading);
-
-    const previewUrl =
-        safeMediaPath(
-            audio.preview_url,
-            "preview"
-        );
-
-    if (
-        previewUrl &&
-        /\.(mp3|m4a)$/.test(previewUrl)
-    ) {
-
-        const player =
-            document.createElement("audio");
-
-        player.src = previewUrl;
-
-        player.controls = true;
-
-        player.preload = "none";
-
-        player.addEventListener("error", () => {
-
-            player.remove();
-
-        });
-
-        box.appendChild(player);
-
-    }
-
-    const format =
-        getFileFormat(downloadUrl);
-
-    const size =
-        formatFileSize(audio.size_bytes);
-
-    const info =
-        document.createElement("p");
-
-    info.className = "file-info";
-
-    info.textContent = [
-
-        format,
-
-        size
-
-    ].filter(Boolean).join(" • ");
-
-    box.appendChild(info);
-
-    const audioLink = createDownloadLink(
-
-        downloadUrl,
-
-        "Download Audio (" + format + ")",
-
-        "audio-btn"
-
-    );
-
-    if (audioLink) {
-
-        box.appendChild(audioLink);
-
-    }
-
-    return box;
-
-}
-
-
-/* MEDIA CARD */
-
-function createMediaCard(
-    item,
-    index,
-    audioOnly,
-    wantsAudio
-) {
-
-    if (!item || typeof item !== "object") {
-
-        return null;
-
-    }
-
-    const card =
-        document.createElement("div");
-
-    card.className = "media-card";
-
-    const mediaUrl =
-        safeMediaPath(
-            item.download_url,
-            "media"
-        );
-
-    const previewUrl =
-        safeMediaPath(
-            item.preview_url,
-            "preview"
-        );
-
-    let hasContent = false;
-
-    let hasAudio = false;
-
-
-    /* AUDIO ONLY ITEM */
-
-    if (item.type === "audio") {
-
-        const artwork =
-            document.createElement("div");
-
-        artwork.className = "audio-artwork";
-
-        artwork.textContent = "♫";
-
-        artwork.setAttribute(
-            "aria-hidden",
-            "true"
-        );
-
-        const audioBox =
-            createAudioBox(item);
-
-        if (!audioBox) {
-
-            return null;
-
-        }
-
-        card.appendChild(artwork);
-
-        card.appendChild(audioBox);
-
-        return card;
-
-    }
-
-
-    /* PHOTO AND VIDEO */
-
-    if (!audioOnly && mediaUrl) {
-
-        if (
-            item.type === "photo" &&
-            /\.(jpg|jpeg|png|webp)$/.test(mediaUrl)
-        ) {
-
-            if (
-                previewUrl &&
-                /\.(jpg|jpeg|png|webp)$/.test(previewUrl)
-            ) {
-
-                const image =
-                    document.createElement("img");
-
-                image.src = previewUrl;
-
-                image.alt =
-                    "Instagram photo " + (index + 1);
-
-                image.loading = "lazy";
-
-                image.addEventListener("error", () => {
-
-                    image.remove();
-
-                });
-
-                card.appendChild(image);
-
-            }
-
-            const title =
-                document.createElement("p");
-
-            title.className = "media-title";
-
-            title.textContent =
-                "Photo " + (index + 1);
-
-            card.appendChild(title);
-
-            const photoLink =
-                createDownloadLink(
-
-                    mediaUrl,
-
-                    "Download Photo (" +
-                    getFileFormat(mediaUrl) +
-                    ")"
-
-                );
-
-            if (photoLink) {
-
-                card.appendChild(photoLink);
-
-                hasContent = true;
-
-            }
-
-        }
-
-
-        if (
-            item.type === "video" &&
-            /\.(mp4|webm)$/.test(mediaUrl)
-        ) {
-
-            if (
-                previewUrl &&
-                /\.(mp4|webm)$/.test(previewUrl)
-            ) {
-
-                const video =
-                    document.createElement("video");
-
-                video.src = previewUrl;
-
-                video.controls = true;
-
-                video.playsInline = true;
-
-                video.preload = "none";
-
-                video.addEventListener("error", () => {
-
-                    video.remove();
-
-                });
-
-                card.appendChild(video);
-
-            }
-
-            const title =
-                document.createElement("p");
-
-            title.className = "media-title";
-
-            title.textContent =
-                "Video " + (index + 1);
-
-            card.appendChild(title);
-
-            const videoLink =
-                createDownloadLink(
-
-                    mediaUrl,
-
-                    "Download Video (" +
-                    getFileFormat(mediaUrl) +
-                    ")"
-
-                );
-
-            if (videoLink) {
-
-                card.appendChild(videoLink);
-
-                hasContent = true;
-
-            }
-
-        }
-
-        const size =
-            formatFileSize(item.size_bytes);
-
-        if (size && hasContent) {
-
-            const info =
-                document.createElement("p");
-
-            info.className = "file-info";
-
-            info.textContent = size;
-
-            card.appendChild(info);
-
-        }
-
-    }
-
-
-    /* SEPARATE AUDIO OPTION */
-
-    if (wantsAudio || audioOnly) {
-
-        let audioTracks = [];
-
-        if (Array.isArray(item.audio_tracks)) {
-
-            audioTracks = item.audio_tracks;
-
-        } else if (
-            item.audio &&
-            typeof item.audio === "object"
-        ) {
-
-            audioTracks = [item.audio];
-
-        }
-
-        audioTracks.forEach(audio => {
-
-            const audioBox =
-                createAudioBox(audio);
-
-            if (audioBox) {
-
-                card.appendChild(audioBox);
-
-                hasContent = true;
-
-                hasAudio = true;
-
-            }
-
-        });
-
-        if (
-            !hasAudio &&
-            !audioOnly &&
-            hasContent
-        ) {
-
-            const note =
-                document.createElement("p");
-
-            note.className =
-                "audio-unavailable";
-
-            note.textContent =
-                "Separate audio is not available.";
-
-            card.appendChild(note);
-
-        }
-
-    }
-
-    return hasContent ? card : null;
-
-}
-
-
-/* EXPIRY TIMER */
-
-function startExpiryTimer(seconds) {
-
-    clearInterval(expiryTimer);
-
-    const value = Number(seconds);
-
-    const duration =
-        Number.isFinite(value) && value > 0
-
-        ? Math.min(600, value)
-
-        : 600;
-
-    const expiresAt =
-        Date.now() + duration * 1000;
-
-    function update() {
-
-        const remaining = Math.max(
-
-            0,
-
-            Math.ceil(
-                (expiresAt - Date.now()) / 1000
-            )
-
-        );
-
-        if (remaining === 0) {
-
-            resetResults();
-
-            setStatus(
-
-                "Download links expired. Please request them again.",
-
-                "warning"
-
-            );
-
-            return;
-
-        }
-
-        const minutes =
-            Math.floor(remaining / 60);
-
-        const secs =
-            String(remaining % 60)
-                .padStart(2, "0");
-
-        expiryBox.textContent =
-
-            "Estimated link expiry: " +
-
-            minutes + ":" + secs;
-
-    }
-
-    update();
-
-    expiryTimer =
-        setInterval(update, 1000);
-
-}
-
-
-/* MAIN DOWNLOAD REQUEST */
-
-document.getElementById("downloadForm")
-    .addEventListener("submit", async event => {
-
-        event.preventDefault();
-
-        if (button.disabled) {
-
-            return;
-
-        }
-
-        const url =
-            urlInput.value.trim();
-
-        resetResults();
-
-        if (!url) {
-
-            setStatus(
-
-                "Please enter an Instagram link.",
-
-                "error"
-
-            );
-
-            urlInput.focus();
-
-            return;
-
-        }
-
-        if (!permission.checked) {
-
-            setStatus(
-
-                "Please confirm that you have permission to download this content.",
-
-                "warning"
-
-            );
-
-            permission.focus();
-
-            return;
-
-        }
-
-        const currentType = selectedType;
-
-        const audioOnly =
-            currentType === "Audio";
-
-        const wantsAudio =
-            includeAudio.checked || audioOnly;
-
-        const version =
-            ++requestVersion;
-
-        const controller =
-            new AbortController();
-
-        activeController = controller;
-
-        button.disabled = true;
-
-        button.replaceChildren();
-
-        const spinner =
-            document.createElement("span");
-
-        spinner.className = "spinner";
-
-        spinner.setAttribute(
-            "aria-hidden",
-            "true"
-        );
-
-        button.appendChild(spinner);
-
-        button.append(" Processing...");
-
-        setStatus(
-
-            audioOnly
-
-                ? "Fetching available audio. Please wait..."
-
-                : "Fetching available media. Please wait...",
-
-            "loading"
-
-        );
-
-        const timeout = setTimeout(() => {
-
-            controller.abort();
-
-        }, 180000);
-
-        try {
-
-            const response =
-                await fetch("/api/download", {
-
-                    method: "POST",
-
-                    headers: {
-
-                        "Content-Type":
-                            "application/json"
-
-                    },
-
-                    signal: controller.signal,
-
-                    body: JSON.stringify({
-
-                        url: url,
-
-                        type: currentType,
-
-                        audio_only: audioOnly,
-
-                        include_audio: wantsAudio,
-
-                        audio_format:
-                            audioFormat.value,
-
-                        audio_quality:
-
-                            audioFormat.value === "mp3"
-
-                            ? audioQuality.value
-
-                            : "source",
-
-                        permission_confirmed:
-                            permission.checked
-
-                    })
-
-                });
-
-            let data;
-
-            try {
-
-                data = await response.json();
-
-            } catch {
-
-                throw new Error(
-
-                    "Server temporarily unavailable. Please try again."
-
-                );
-
-            }
-
-            if (version !== requestVersion) {
-
-                return;
-
-            }
-
-            if (
-                !response.ok ||
-                !data ||
-                typeof data !== "object" ||
-                data.error
-            ) {
-
-                throw new Error(
-
-                    data && data.error
-
-                    ? String(data.error)
-
-                    : "Download failed."
-
-                );
-
-            }
-
-            let displayed = 0;
-
-            const seenAudio = new Set();
-
-
-            /* DISPLAY INDIVIDUAL MEDIA */
-
-            if (Array.isArray(data.items)) {
-
-                data.items.forEach((item, index) => {
-
-                    if (!item) {
-
-                        return;
-
-                    }
-
-                    const card =
-                        createMediaCard(
-
-                            item,
-
-                            index,
-
-                            audioOnly,
-
-                            wantsAudio
-
-                        );
-
-                    if (card) {
-
-                        results.appendChild(card);
-
-                        displayed++;
-
-                        card.querySelectorAll(
-                            "a.audio-btn"
-                        ).forEach(link => {
-
-                            seenAudio.add(
-                                link.getAttribute("href")
-                            );
-
-                        });
-
-                    }
-
-                });
-
-            }
-
-
-            /* TOP-LEVEL AUDIO FILES */
-
-            if (wantsAudio) {
-
-                let extraAudio = [];
-
-                if (Array.isArray(data.audio_items)) {
-
-                    extraAudio = data.audio_items;
-
-                } else if (data.audio) {
-
-                    extraAudio = [data.audio];
-
-                }
-
-                extraAudio.forEach(audio => {
-
-                    if (!audio) {
-
-                        return;
-
-                    }
-
-                    const path =
-                        safeMediaPath(
-
-                            audio.download_url,
-
-                            "media"
-
-                        );
-
-                    if (
-                        !path ||
-                        seenAudio.has(path)
-                    ) {
-
-                        return;
-
-                    }
-
-                    const card =
-                        createMediaCard(
-
-                            {
-
-                                ...audio,
-
-                                type: "audio"
-
-                            },
-
-                            displayed,
-
-                            true,
-
-                            true
-
-                        );
-
-                    if (card) {
-
-                        results.appendChild(card);
-
-                        displayed++;
-
-                        seenAudio.add(path);
-
-                    }
-
-                });
-
-            }
-
-
-            /* DOWNLOAD ALL MEDIA ZIP */
-
-            if (!audioOnly) {
-
-                if (
-                    data.count > 1 &&
-                    typeof data.download_url === "string" &&
-                    data.download_url.endsWith(".zip")
-                ) {
-
-                    const allMedia =
-                        createDownloadLink(
-
-                            data.download_url,
-
-                            "Download All Media (ZIP)",
-
-                            "zip-btn"
-
-                        );
-
-                    if (allMedia) {
-
-                        downloadAll.appendChild(
-                            allMedia
-                        );
-
-                    }
-
-                } else if (displayed === 0) {
-
-                    const fallback =
-                        createDownloadLink(
-
-                            data.download_url,
-
-                            "Download Media"
-
-                        );
-
-                    if (fallback) {
-
-                        downloadAll.appendChild(
-                            fallback
-                        );
-
-                    }
-
-                }
-
-            }
-
-
-            /* DOWNLOAD ALL AUDIO ZIP */
-
-            if (
-                wantsAudio &&
-                typeof data.audio_zip_url === "string" &&
-                data.audio_zip_url.endsWith(".zip")
-            ) {
-
-                const allAudio =
-                    createDownloadLink(
-
-                        data.audio_zip_url,
-
-                        "Download All Audio (ZIP)",
-
-                        "audio-btn"
-
-                    );
-
-                if (allAudio) {
-
-                    downloadAll.appendChild(
-                        allAudio
-                    );
-
-                }
-
-            }
-
-
-            /* AUDIO ONLY FALLBACK */
-
-            if (
-                audioOnly &&
-                displayed === 0 &&
-                typeof data.download_url === "string" &&
-                /\.(mp3|m4a)$/.test(data.download_url)
-            ) {
-
-                const audioLink =
-                    createDownloadLink(
-
-                        data.download_url,
-
-                        "Download Audio (" +
-
-                        getFileFormat(
-                            data.download_url
-                        ) +
-
-                        ")",
-
-                        "audio-btn"
-
-                    );
-
-                if (audioLink) {
-
-                    downloadAll.appendChild(
-                        audioLink
-                    );
-
-                }
-
-            }
-
-
-            /* NO DOWNLOADS */
-
-            if (
-                displayed === 0 &&
-                !downloadAll.children.length
-            ) {
-
-                throw new Error(
-
-                    audioOnly
-
-                    ? "Audio is unavailable or audio conversion is not supported by the server yet."
-
-                    : "No valid download links were returned."
-
-                );
-
-            }
-
-
-            /* SUCCESS MESSAGE */
-
-            if (
-                data.partial ||
-                data.warning ||
-                data.audio_warning
-            ) {
-
-                const messages = [
-
-                    "Available downloads are ready.",
-
-                    data.warning,
-
-                    data.audio_warning
-
-                ].filter(value =>
-
-                    typeof value === "string" &&
-                    value.length > 0
-
-                );
-
-                setStatus(
-
-                    messages.join(" "),
-
-                    "warning"
-
-                );
-
-            } else {
-
-                setStatus(
-
-                    audioOnly
-
-                    ? "Available audio is ready!"
-
-                    : "Available media is ready!",
-
-                    "success"
-
-                );
-
-            }
-
-            startExpiryTimer(
-                data.expires_in || 600
-            );
-
-        } catch (error) {
-
-            if (version !== requestVersion) {
-
-                return;
-
-            }
-
-            resetResults();
-
-            setStatus(
-
-                error.name === "AbortError"
-
-                ? "Request timed out. Please try again."
-
-                : error.message || "Download failed.",
-
-                "error"
-
-            );
-
-        } finally {
-
-            clearTimeout(timeout);
-
-            if (version === requestVersion) {
-
-                activeController = null;
-
-                button.disabled = false;
-
-                button.textContent =
-
-                    selectedType === "Audio"
-
-                    ? "Get Audio Download Link"
-
-                    : "Get Download Link";
-
-            }
-
-        }
-
-    });
-
-
-/* INITIALIZE */
-
-updateAudioSettings();
-
+});
 </script>
 
-</body>
-
-</html>
+{% endblock %}
