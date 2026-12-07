@@ -9,24 +9,37 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
+    <!-- SEO TITLE -->
+
     <title>{% block title %}Insta Download Dr - Free Online Tools{% endblock %}</title>
+
+    <!-- SEO DESCRIPTION -->
 
     <meta name="description"
           content="{% block description %}Free Instagram media and online image tools.{% endblock %}">
 
-    <meta name="robots" content="index, follow">
+    <meta name="robots"
+          content="index, follow">
+
+    <!-- GOOGLE SEARCH CONSOLE -->
 
     <meta name="google-site-verification"
           content="Gy97OGg8PQnPWlmLk8_cXnsOF1IKGbMF6Z4l4HUd47c">
 
+    <!-- CANONICAL URL -->
+
     <link rel="canonical"
           href="{% block canonical %}https://instadownload-dr.onrender.com/{% endblock %}">
 
-    <meta name="theme-color" content="#833ab4">
+    <!-- THEME COLOR -->
 
-    <!-- Open Graph -->
+    <meta name="theme-color"
+          content="#833ab4">
 
-    <meta property="og:type" content="website">
+    <!-- OPEN GRAPH -->
+
+    <meta property="og:type"
+          content="website">
 
     <meta property="og:site_name"
           content="Insta Download Dr">
@@ -40,7 +53,7 @@
     <meta property="og:url"
           content="{{ self.canonical() | trim }}">
 
-    <!-- Twitter -->
+    <!-- TWITTER CARD -->
 
     <meta name="twitter:card"
           content="summary">
@@ -51,285 +64,410 @@
     <meta name="twitter:description"
           content="{{ self.description() | trim }}">
 
-    <!-- Favicon -->
+    <!-- FAVICON -->
 
     <link rel="icon"
           type="image/svg+xml"
           href="{{ url_for('static', filename='favicon.svg') }}">
 
-    <!-- Shared CSS -->
+    <!-- SHARED STYLESHEET -->
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
-    {% block structured_data %}{% endblock %}
+    <!-- COOKIE CONSENT AND GOOGLE ANALYTICS -->
 
-    {% block extra_head %}{% endblock %}
+    <script src="{{ url_for('static', filename='cookie-consent.js') }}"
+            defer>
+    </script>
+
+    <!-- STRUCTURED DATA -->
+
+    {% block structured_data %}
+    {% endblock %}
+
+    <!-- ADDITIONAL PAGE HEAD -->
+
+    {% block extra_head %}
+    {% endblock %}
 
 </head>
 
+
 <body>
 
-<a class="skip-link" href="#main-content">
-    Skip to main content
-</a>
+    <!-- ACCESSIBILITY -->
 
-<!-- WEBSITE HEADER -->
+    <a class="skip-link"
+       href="#main-content">
 
-<header class="site-header">
+        Skip to main content
 
-    <div class="navbar">
+    </a>
 
-        <a href="/"
-           class="brand"
-           aria-label="Insta Download Dr Home">
 
-            <span class="brand-icon"
-                  aria-hidden="true">◎</span>
+    <!-- ================================== -->
+    <!-- WEBSITE HEADER -->
+    <!-- ================================== -->
 
-            Insta Download Dr
+    <header class="site-header">
 
-        </a>
+        <div class="navbar">
 
-        <nav class="main-navigation"
-             aria-label="Main navigation">
+            <a href="/"
+               class="brand"
+               aria-label="Insta Download Dr Home">
 
-            <a href="/">Home</a>
+                <span class="brand-icon"
+                      aria-hidden="true">
 
-            <details class="nav-dropdown">
+                    ◎
 
-                <summary>
-                    Instagram Tools
-                </summary>
+                </span>
 
-                <div class="dropdown-menu">
+                Insta Download Dr
 
-                    <a href="/instagram-reels-downloader">
-                        Reels Downloader
-                    </a>
-
-                    <a href="/instagram-photo-downloader">
-                        Photo Downloader
-                    </a>
-
-                    <a href="/instagram-video-downloader">
-                        Video Downloader
-                    </a>
-
-                    <a href="/instagram-story-downloader">
-                        Story Downloader
-                    </a>
-
-                    <a href="/instagram-highlights-downloader">
-                        Highlights Downloader
-                    </a>
-
-                    <a href="/instagram-audio-downloader">
-                        Audio Downloader
-                    </a>
-
-                    <a href="/instagram-carousel-downloader">
-                        Carousel Downloader
-                    </a>
-
-                </div>
-
-            </details>
-
-            <details class="nav-dropdown">
-
-                <summary>
-                    Image Tools
-                </summary>
-
-                <div class="dropdown-menu">
-
-                    <a href="/image-compressor">
-                        Image Compressor
-                    </a>
-
-                    <a href="/image-resizer">
-                        Image Resizer
-                    </a>
-
-                </div>
-
-            </details>
-
-            <a href="/about">
-                About
             </a>
 
-            <a href="/contact">
-                Contact
-            </a>
 
-        </nav>
+            <!-- MAIN NAVIGATION -->
 
-    </div>
+            <nav class="main-navigation"
+                 aria-label="Main navigation">
 
-</header>
+                <a href="/">Home</a>
 
-<!-- MAIN CONTENT -->
 
-<main id="main-content">
+                <!-- INSTAGRAM TOOLS -->
 
-    {% block content %}{% endblock %}
+                <details class="nav-dropdown">
 
-</main>
+                    <summary>
 
-<!-- WEBSITE FOOTER -->
+                        Instagram Tools
 
-<footer class="site-footer">
+                    </summary>
 
-    <div class="footer-container">
+                    <div class="dropdown-menu">
 
-        <div class="footer-grid">
+                        <a href="/instagram-reels-downloader">
 
-            <!-- BRAND -->
+                            Reels Downloader
 
-            <section class="footer-brand">
+                        </a>
 
-                <a href="/" class="brand">
+                        <a href="/instagram-photo-downloader">
 
-                    <span class="brand-icon"
-                          aria-hidden="true">◎</span>
+                            Photo Downloader
 
-                    Insta Download Dr
+                        </a>
 
-                </a>
+                        <a href="/instagram-video-downloader">
 
-                <p>
+                            Video Downloader
 
-                    Independent online tools for
-                    authorized Instagram media downloads
-                    and browser-based image processing.
+                        </a>
 
-                </p>
+                        <a href="/instagram-story-downloader">
 
-                <p>
+                            Story Downloader
 
-                    No Instagram password required.
+                        </a>
 
-                </p>
+                        <a href="/instagram-highlights-downloader">
 
-            </section>
+                            Highlights Downloader
 
-            <!-- INSTAGRAM TOOLS -->
+                        </a>
 
-            <section class="footer-column">
+                        <a href="/instagram-audio-downloader">
 
-                <h2>Instagram Tools</h2>
+                            Audio Downloader
 
-                <a href="/instagram-reels-downloader">
-                    Reels Downloader
-                </a>
+                        </a>
 
-                <a href="/instagram-photo-downloader">
-                    Photo Downloader
-                </a>
+                        <a href="/instagram-carousel-downloader">
 
-                <a href="/instagram-video-downloader">
-                    Video Downloader
-                </a>
+                            Carousel Downloader
 
-                <a href="/instagram-story-downloader">
-                    Story Downloader
-                </a>
+                        </a>
 
-                <a href="/instagram-highlights-downloader">
-                    Highlights Downloader
-                </a>
+                    </div>
 
-                <a href="/instagram-audio-downloader">
-                    Audio Downloader
-                </a>
+                </details>
 
-                <a href="/instagram-carousel-downloader">
-                    Carousel Downloader
-                </a>
 
-            </section>
+                <!-- IMAGE TOOLS -->
 
-            <!-- IMAGE TOOLS -->
+                <details class="nav-dropdown">
 
-            <section class="footer-column">
+                    <summary>
 
-                <h2>Image Tools</h2>
+                        Image Tools
 
-                <a href="/image-compressor">
-                    Image Compressor
-                </a>
+                    </summary>
 
-                <a href="/image-resizer">
-                    Image Resizer
-                </a>
+                    <div class="dropdown-menu">
 
-            </section>
+                        <a href="/image-compressor">
 
-            <!-- LEGAL -->
+                            Image Compressor
 
-            <section class="footer-column">
+                        </a>
 
-                <h2>Information</h2>
+                        <a href="/image-resizer">
+
+                            Image Resizer
+
+                        </a>
+
+                    </div>
+
+                </details>
+
+
+                <!-- INFORMATION LINKS -->
 
                 <a href="/about">
-                    About Us
+
+                    About
+
                 </a>
 
                 <a href="/contact">
-                    Contact Us
+
+                    Contact
+
                 </a>
 
-                <a href="/privacy">
-                    Privacy Policy
-                </a>
-
-                <a href="/terms">
-                    Terms &amp; Conditions
-                </a>
-
-                <a href="/dmca">
-                    Copyright Policy
-                </a>
-
-            </section>
+            </nav>
 
         </div>
 
-        <div class="footer-disclaimer">
+    </header>
 
-            <p>
 
-                Download only content you own or
-                have permission or another lawful
-                right to download.
+    <!-- ================================== -->
+    <!-- MAIN PAGE CONTENT -->
+    <!-- ================================== -->
 
-            </p>
+    <main id="main-content">
 
-            <p>
+        {% block content %}
+        {% endblock %}
 
-                Insta Download Dr is not affiliated
-                with Instagram or Meta.
+    </main>
 
-            </p>
+
+    <!-- ================================== -->
+    <!-- WEBSITE FOOTER -->
+    <!-- ================================== -->
+
+    <footer class="site-footer">
+
+        <div class="footer-container">
+
+            <div class="footer-grid">
+
+
+                <!-- WEBSITE INFORMATION -->
+
+                <section class="footer-brand">
+
+                    <a href="/"
+                       class="brand">
+
+                        <span class="brand-icon"
+                              aria-hidden="true">
+
+                            ◎
+
+                        </span>
+
+                        Insta Download Dr
+
+                    </a>
+
+                    <p>
+
+                        Independent online tools for
+                        authorized Instagram media downloads
+                        and browser-based image processing.
+
+                    </p>
+
+                    <p>
+
+                        No Instagram password required.
+
+                    </p>
+
+                </section>
+
+
+                <!-- INSTAGRAM DOWNLOADER LINKS -->
+
+                <section class="footer-column">
+
+                    <h2>Instagram Tools</h2>
+
+                    <a href="/instagram-reels-downloader">
+
+                        Reels Downloader
+
+                    </a>
+
+                    <a href="/instagram-photo-downloader">
+
+                        Photo Downloader
+
+                    </a>
+
+                    <a href="/instagram-video-downloader">
+
+                        Video Downloader
+
+                    </a>
+
+                    <a href="/instagram-story-downloader">
+
+                        Story Downloader
+
+                    </a>
+
+                    <a href="/instagram-highlights-downloader">
+
+                        Highlights Downloader
+
+                    </a>
+
+                    <a href="/instagram-audio-downloader">
+
+                        Audio Downloader
+
+                    </a>
+
+                    <a href="/instagram-carousel-downloader">
+
+                        Carousel Downloader
+
+                    </a>
+
+                </section>
+
+
+                <!-- IMAGE TOOL LINKS -->
+
+                <section class="footer-column">
+
+                    <h2>Image Tools</h2>
+
+                    <a href="/image-compressor">
+
+                        Image Compressor
+
+                    </a>
+
+                    <a href="/image-resizer">
+
+                        Image Resizer
+
+                    </a>
+
+                </section>
+
+
+                <!-- LEGAL AND INFORMATION PAGES -->
+
+                <section class="footer-column">
+
+                    <h2>Information</h2>
+
+                    <a href="/about">
+
+                        About Us
+
+                    </a>
+
+                    <a href="/contact">
+
+                        Contact Us
+
+                    </a>
+
+                    <a href="/privacy">
+
+                        Privacy Policy
+
+                    </a>
+
+                    <a href="/terms">
+
+                        Terms and Conditions
+
+                    </a>
+
+                    <a href="/dmca">
+
+                        Copyright Policy
+
+                    </a>
+
+                </section>
+
+            </div>
+
+
+            <!-- WEBSITE DISCLAIMER -->
+
+            <div class="footer-disclaimer">
+
+                <p>
+
+                    Download only content you own
+                    or have permission or another
+                    lawful right to download.
+
+                </p>
+
+                <p>
+
+                    Insta Download Dr is not affiliated
+                    with Instagram or Meta.
+
+                </p>
+
+            </div>
+
+
+            <!-- COPYRIGHT AND COOKIE PREFERENCES -->
+
+            <div class="footer-bottom">
+
+                <p>
+
+                    &copy; 2026 Insta Download Dr.
+                    All rights reserved.
+
+                </p>
+
+                <!--
+                    Cookie Preferences button is
+                    automatically created by
+                    cookie-consent.js
+                -->
+
+            </div>
 
         </div>
 
-        <div class="footer-bottom">
+    </footer>
 
-            <p>
-                &copy; 2026 Insta Download Dr.
-                All rights reserved.
-            </p>
 
-        </div>
+    <!-- PAGE-SPECIFIC JAVASCRIPT -->
 
-    </div>
-
-</footer>
-
-{% block scripts %}{% endblock %}
+    {% block scripts %}
+    {% endblock %}
 
 </body>
 
