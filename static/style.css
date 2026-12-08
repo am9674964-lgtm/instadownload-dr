@@ -2806,3 +2806,10 @@ th {
 /* ========================================
    END OF V4 SHARED STYLESHEET
 ======================================== */
+
+/* V4.2: seven main tools; carousel remains available through Photos and its SEO page. */
+@media (min-width: 769px) { .home-tool-tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (max-width: 768px) {
+    .home-tool-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .home-tool-tabs [data-download-type="ReelAudio"] { grid-column: 1 / -1; }
+}

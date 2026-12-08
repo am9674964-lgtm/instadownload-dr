@@ -1,4 +1,6 @@
 import os
+import base64
+import binascii
 import re
 import uuid
 import time
@@ -11,7 +13,7 @@ import instaloader
 
 from pathlib import Path
 from collections import deque
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 from urllib.request import (
     Request,
     build_opener,
@@ -364,6 +366,21 @@ def validate_instagram_url(raw_url):
 
     path = parsed.path
 
+    # Decode only the documented shape of the shared Highlight token.
+    share_match = re.fullmatch(r"/s/([A-Za-z0-9_-]{1,100}={0,2})/?", path)
+    if share_match:
+        token = share_match.group(1).rstrip("=")
+        try:
+            decoded = base64.b64decode(
+                token + "=" * (-len(token) % 4), altchars=b"-_", validate=True
+            ).decode("ascii")
+        except (ValueError, UnicodeError, binascii.Error):
+            raise ValueError("Invalid Highlight share link.") from None
+        match = re.fullmatch(r"highlight:([0-9]{1,30})", decoded)
+        if not match:
+            raise ValueError("Unsupported Instagram share link.")
+        path = "/stories/highlights/" + match.group(1) + "/"
+
     post_match = re.fullmatch(
         r"/(p|reel|reels|tv)/"
         r"([A-Za-z0-9_-]{1,64})/?",
@@ -403,7 +420,15 @@ def validate_instagram_url(raw_url):
 
         path = "/reel/" + post_match.group(2) + "/"
 
-    return "https://www.instagram.com" + path
+    # Preserve only the selector; discard unrelated tracking parameters.
+    query = ""
+    if highlight_match:
+        values = parse_qs(parsed.query, keep_blank_values=True).get("story_media_id", [])
+        if values:
+            if len(values) != 1 or not re.fullmatch(r"[0-9]{1,30}(?:_[0-9]{1,30})?", values[0]):
+                raise ValueError("Invalid Highlight media ID.")
+            query = "?story_media_id=" + values[0]
+    return "https://www.instagram.com" + path + query
 
 
 # ==========================================
@@ -784,12 +809,37 @@ def download_post(shortcode, job_id, deadline):
 # YT-DLP FALLBACK
 # ==========================================
 
+def highlight_entry_matches(entry, media_id):
+    """Match a resolved Instagram video by exact media ID or its shortcode."""
+    if not isinstance(entry, dict) or entry.get("_type", "video") != "video":
+        return False
+    if not str(entry.get("extractor_key", "")).lower().startswith("instagram"):
+        return False
+    # Instagram shortcodes are base-64 representations of numeric media IDs.
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+    number = int(media_id)
+    shortcode = ""
+    while number:
+        number, remainder = divmod(number, 64)
+        shortcode = alphabet[remainder] + shortcode
+    entry_id = str(entry.get("id", ""))
+    return bool(shortcode) and (
+        entry_id == media_id or entry_id == shortcode
+        or re.fullmatch(re.escape(media_id) + r"_[0-9]{1,30}", entry_id) is not None
+    )
+
+
 def download_available_media(
     url,
     job_id,
     deadline,
     audio_only=False
 ):
+
+    parsed = urlparse(url)
+    selected_media = parse_qs(parsed.query).get("story_media_id", [None])[0]
+    selected_id = selected_media.split("_", 1)[0] if selected_media else None
+    extraction_url = parsed._replace(query="", fragment="").geturl()
 
     def progress_hook(data):
 
@@ -858,10 +908,26 @@ def download_available_media(
 
         with YoutubeDL(options) as ydl:
 
-            ydl.extract_info(
-                url,
-                download=True
-            )
+            if selected_id:
+                # Resolve metadata first; never download the entire collection
+                # as a fallback for a specific item.
+                info = ydl.extract_info(extraction_url, download=False)
+                if not isinstance(info, dict):
+                    return []
+                entries = info.get("entries") if info.get("_type") in ("playlist", "multi_video") else [info]
+                matches = []
+                for index, entry in enumerate(entries or []):
+                    if index >= MAX_ITEMS or time.monotonic() > deadline:
+                        return []
+                    if highlight_entry_matches(entry, selected_id):
+                        matches.append(entry)
+                if len(matches) != 1:
+                    return []
+                if time.monotonic() > deadline:
+                    return []
+                ydl.process_ie_result(matches[0], download=True)
+            else:
+                ydl.extract_info(extraction_url, download=True)
 
     except Exception as error:
 
@@ -909,6 +975,9 @@ def download_available_media(
 
         files.append(path)
 
+    if selected_id and len(files) != 1:
+        remove_job(job_id)
+        return []
     return files
 
 
@@ -1077,6 +1146,49 @@ def extract_audio(
 # RESPONSE ITEM CREATION
 # ==========================================
 
+def enrich_preview(item, job_id, deadline):
+    """Best-effort local metadata and poster; never fail a valid download."""
+    if not FFMPEG or item.get("type") not in {"video", "audio"}:
+        return
+    remaining = deadline - time.monotonic()
+    if remaining <= 0.2:
+        return
+    source = DOWNLOADS / item["preview_url"].rsplit("/", 1)[-1]
+    poster = None
+    try:
+        command = [FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "info",
+                   "-protocol_whitelist", "file", "-threads", "1", "-i", str(source)]
+        if (item["type"] == "video"
+                and job_size(job_id) + 524288 <= MAX_JOB_SIZE
+                and storage_size() + 524288 <= MAX_STORAGE_SIZE):
+            poster = DOWNLOADS / (source.stem + "-poster.jpg")
+            command += ["-y", "-ss", "0.1", "-map", "0:v:0", "-an", "-sn", "-dn",
+                        "-frames:v", "1", "-vf", "scale=480:480:force_original_aspect_ratio=decrease",
+                        "-threads", "1", "-q:v", "5", "-f", "image2", "-update", "1", str(poster)]
+        # Without an output, FFmpeg reports input metadata and exits nonzero.
+        result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                                timeout=min(4, remaining), check=False)
+        match = re.search(rb"Duration:\s*(\d+):(\d{2}):(\d{2}(?:\.\d+)?)", result.stderr)
+        if match:
+            hours, minutes, seconds = match.groups()
+            duration = int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+            if 0 < duration <= 86400:
+                item["duration_seconds"] = duration
+        if poster is not None and result.returncode == 0 and poster.is_file():
+            if 0 < poster.stat().st_size <= 524288:
+                with Image.open(poster) as image:
+                    image.verify()
+                item["poster_url"] = f"/preview/{poster.name}"
+    except Exception:
+        pass
+    finally:
+        if poster is not None and "poster_url" not in item:
+            try:
+                poster.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+
 def create_media_item(path, index):
 
     extension = path.suffix.lower()
@@ -1093,7 +1205,7 @@ def create_media_item(path, index):
 
         media_type = "video"
 
-    return {
+    item = {
 
         "name": f"Media {index}",
 
@@ -1108,6 +1220,16 @@ def create_media_item(path, index):
         "preview_url": f"/preview/{path.name}"
 
     }
+    if media_type == "photo":
+        try:
+            with Image.open(path) as image:
+                width, height = image.size
+                if image.getexif().get(274) in (5, 6, 7, 8):
+                    width, height = height, width
+                item.update(width=width, height=height)
+        except Exception:
+            pass  # Metadata failure must not prevent the download.
+    return item
 
 
 # ==========================================
@@ -1249,7 +1371,8 @@ def download():
 
         "Highlight",
 
-        "Audio"
+        "Audio",
+        "ReelAudio"
 
     }
 
@@ -1263,7 +1386,7 @@ def download():
 
         data.get("audio_only") is True
 
-        or selected_type == "Audio"
+        or selected_type in ("Audio", "ReelAudio")
 
     )
 
@@ -1298,6 +1421,17 @@ def download():
         return jsonify(
             error="Invalid audio quality."
         ), 400
+
+    if urlparse(url).path.startswith("/reels/audio/"):
+        return jsonify(error=(
+            "Direct Instagram audio pages are not supported by the current extractor. "
+            "Use an authorized Reel or video link containing the audio instead."
+        )), 422
+
+    if selected_type == "ReelAudio" and not re.fullmatch(
+        r"/reel/[A-Za-z0-9_-]{1,64}/?", urlparse(url).path
+    ):
+        return jsonify(error="Reel Audio requires an authorized Instagram Reel link (/reel/...)."), 400
 
     if audio_only and not FFMPEG:
 
@@ -1394,13 +1528,17 @@ def download():
             ):
 
                 message = (
-                    "Highlight unavailable or restricted."
+                    "The selected Highlight item could not be verified or downloaded. "
+                    "No other items were downloaded."
+                    if parse_qs(parsed.query).get("story_media_id")
+                    else "Highlight unavailable or restricted."
                 )
 
             elif parsed.path.startswith("/stories/"):
 
                 message = (
-                    "Story unavailable, expired or restricted."
+                    "Story unavailable, expired or requires Instagram login. "
+                    "This service cannot access login-restricted Stories."
                 )
 
             elif audio_only:
@@ -1501,7 +1639,12 @@ def download():
 
                 items.append(item)
 
-        if include_audio:
+        # Ordinary photo-only posts have no extracted audio stream to warn about.
+        # Keep warnings for video/audio sources and explicit audio-only requests.
+        if include_audio and (audio_only or any(
+            path.suffix.lower() in (VIDEO_EXTENSIONS | AUDIO_EXTENSIONS)
+            for path in files
+        )):
 
             if not FFMPEG:
 
@@ -1642,6 +1785,16 @@ def download():
                     "Audio ZIP unavailable. Download audio individually."
                 )
 
+        # Optional preview enrichment, bounded across the entire request.
+        # Audio items are shared with nested audio references in the response.
+        preview_deadline = min(deadline, time.monotonic() + 8)
+        seen_previews = set()
+        for preview_item in items + audio_items:
+            key = preview_item.get("preview_url")
+            if key not in seen_previews:
+                seen_previews.add(key)
+                enrich_preview(preview_item, job_id, preview_deadline)
+
         # Reset expiry after processing.
 
         for path in DOWNLOADS.glob(job_id + "*"):
@@ -1672,11 +1825,11 @@ def download():
 
             "failed_count": failed,
 
-            "partial": bool(
-                failed
-                or audio_failures
-                or warnings_list
-            ),
+            "audio_failed_count": audio_failures,
+
+            # Partial describes the requested primary media, not optional audio
+            # or ZIP packaging. Those have their own warning fields.
+            "partial": bool(failed or (audio_only and audio_failures)),
 
             "expires_in": FILE_EXPIRY
 
@@ -1727,7 +1880,7 @@ def get_media_path(filename):
 
         r"(?:-[0-9]+)?"
 
-        r"(?:-audio)?"
+        r"(?:-audio|-poster)?"
 
         r"\.(jpg|jpeg|png|webp|mp4|webm|mp3|m4a|zip)"
 
@@ -1980,7 +2133,7 @@ def health():
     return jsonify({
 
         "status": "ok",
-        "version": "4.0",
+        "version": "4.2.1",
         "seo_tools": len(TOOLS),
         "audio_conversion_available": bool(FFMPEG)
 

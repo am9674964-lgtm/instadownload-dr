@@ -84,7 +84,7 @@
 
         <!-- DOWNLOAD TABS -->
 
-        <div class="tool-tabs"
+        <div class="tool-tabs home-tool-tabs"
              role="group"
              aria-label="Select media type">
 
@@ -140,6 +140,10 @@
 
                 Audio
 
+            </button>
+
+            <button type="button" class="tab-btn" data-download-type="ReelAudio" aria-pressed="false">
+                Reel Audio
             </button>
 
         </div>
@@ -219,7 +223,7 @@
                            id="includeAudio"
                            checked>
 
-                    <span>
+                    <span id="includeAudioLabel">
 
                         Include separate audio download
                         when available
@@ -572,6 +576,12 @@
 
         </a>
 
+
+        <a href="/instagram-reels-audio-downloader" class="tool-card">
+            <div class="feature-icon" aria-hidden="true">♫</div>
+            <h3>Reel Audio Downloader</h3>
+            <p>Extract audio only from authorized Reels in MP3 or M4A.</p>
+        </a>
 
         <a href="/instagram-carousel-downloader"
            class="tool-card">
@@ -1343,7 +1353,7 @@
 
 {% block scripts %}
 
-<script src="{{ url_for('static', filename='downloader.js') }}"
+<script src="{{ url_for('static', filename='downloader.js') }}?v=4.2.1"
         defer>
 </script>
 

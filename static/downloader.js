@@ -1,6 +1,6 @@
 /* ==========================================
    INSTA DOWNLOAD DR
-   V4 SHARED DOWNLOADER ENGINE
+   V4.2.1 SHARED DOWNLOADER ENGINE
 ========================================== */
 
 (() => {
@@ -37,7 +37,8 @@
 
             "Highlight",
 
-            "Audio"
+            "Audio",
+            "ReelAudio"
 
         ]
 
@@ -129,12 +130,33 @@
 
         expiresAt: 0,
 
-        audioLinks: new Set()
+        audioLinks: new Set(),
+
+        // Keep each tool's optional-audio choice independent. Photos default off.
+        audioPreferences: Object.create(null)
 
     };
 
-    const originalButtonText =
-        elements.download.textContent.trim() || "Download";
+    // Only fetch first-frame data for visible videos when a poster is unavailable.
+    const previewObserver = typeof IntersectionObserver === "function"
+        ? new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    entry.target.preload = "auto";
+                    previewObserver.unobserve(entry.target);
+                }
+            }
+        }, {rootMargin: "100px"})
+        : null;
+
+    function isAudioOnly() {
+        return state.currentType === "Audio" || state.currentType === "ReelAudio";
+    }
+
+    function downloadButtonText() {
+        return state.currentType === "ReelAudio" ? "Download Reel Audio"
+            : isAudioOnly() ? "Download Audio" : "Download Media";
+    }
 
     /* ======================================
        SAFE DOM HELPERS
@@ -234,7 +256,15 @@
 
             }
 
-            const path = url.pathname;
+            let path = url.pathname;
+            const share = path.match(/^\/s\/([A-Za-z0-9_-]{1,100}={0,2})\/?$/);
+            if (share) {
+                const token = share[1].replace(/=+$/, "").replace(/-/g, "+").replace(/_/g, "/");
+                const decoded = atob(token.padEnd(Math.ceil(token.length / 4) * 4, "="));
+                const highlight = decoded.match(/^highlight:([0-9]{1,30})$/);
+                if (!highlight) return null;
+                path = `/stories/highlights/${highlight[1]}/`;
+            }
 
             const mediaPattern =
                 /^\/(?:p|reel|reels|tv)\/[A-Za-z0-9_-]+\/?$/;
@@ -268,7 +298,16 @@
 
             url.hostname = "www.instagram.com";
 
+            const selectors = url.searchParams.getAll("story_media_id");
+            const isHighlight = highlightPattern.test(path);
+            if (isHighlight && selectors.length && (
+                selectors.length !== 1 || !/^[0-9]{1,30}(?:_[0-9]{1,30})?$/.test(selectors[0])
+            )) return null;
+            url.pathname = path;
             url.search = "";
+            if (isHighlight && selectors.length) {
+                url.searchParams.set("story_media_id", selectors[0]);
+            }
 
             url.hash = "";
 
@@ -304,7 +343,7 @@
         }
 
         const pattern =
-            /^\/(media|preview)\/[a-f0-9]{32}(?:-[0-9]+)?(?:-audio)?\.(jpg|jpeg|png|webp|mp4|webm|mp3|m4a|zip)$/;
+            /^\/(media|preview)\/[a-f0-9]{32}(?:-[0-9]+)?(?:-audio|-poster)?\.(jpg|jpeg|png|webp|mp4|webm|mp3|m4a|zip)$/;
 
         const match = value.match(pattern);
 
@@ -391,7 +430,14 @@
 
         }
 
+        if (!isAudioOnly() && elements.includeAudio && state.currentType !== type) {
+            state.audioPreferences[state.currentType] = elements.includeAudio.checked;
+        }
         state.currentType = type;
+        if (elements.includeAudio) {
+            elements.includeAudio.checked = isAudioOnly() ||
+                (state.audioPreferences[type] ?? (type !== "Post"));
+        }
 
         elements.tabs.forEach(tab => {
 
@@ -400,6 +446,9 @@
 
             tab.classList.toggle("active", active);
 
+            if (tab.tagName === "BUTTON" && tab.hasAttribute("aria-pressed")) {
+                tab.setAttribute("aria-pressed", String(active));
+            }
             if (tab.getAttribute("role") === "tab") {
 
                 tab.setAttribute(
@@ -423,11 +472,24 @@
 
             Highlight: "Paste Instagram Highlight link here...",
 
-            Audio: "Paste Instagram Reel, Video or Audio link..."
+            Audio: "Paste Instagram Reel or Video link...",
+            ReelAudio: "Paste Instagram Reel link here..."
 
         };
 
         elements.url.placeholder = placeholders[type];
+        const help = document.getElementById("urlHelp");
+        if (help) {
+            const notes = {
+                ReelAudio: "Paste an authorized Reel link to extract audio only (MP3 or M4A). Direct audio pages are not supported.",
+                Audio: "Extract audio from authorized Reels or videos. Direct Instagram audio pages are not supported.",
+                Story: "Only accessible, active Stories are supported. Stories requiring Instagram login cannot be downloaded.",
+                Highlight: "A selected Highlight share link requests only that item; collection links may return multiple items.",
+                Post: "Paste a single photo or carousel post link. Available photos and videos are returned together. Music attached to photo-only posts is not separately supported."
+            };
+            help.textContent = notes[type] || "Paste an accessible Instagram media link. Private or restricted content is not supported.";
+        }
+        elements.download.textContent = downloadButtonText();
 
         updateAudioSettings();
 
@@ -443,8 +505,12 @@
 
     function updateAudioSettings() {
 
-        const audioOnly = state.currentType === "Audio";
+        const audioOnly = isAudioOnly();
 
+        const audioLabel = document.getElementById("includeAudioLabel");
+        if (audioLabel) audioLabel.textContent = audioOnly
+            ? "Extract available audio only"
+            : "Include separate audio download when available";
         if (elements.includeAudio) {
 
             elements.includeAudio.disabled =
@@ -574,6 +640,7 @@
 
         stopExpiryTimer();
 
+        previewObserver?.disconnect();
         elements.results.replaceChildren();
 
         elements.results.hidden = true;
@@ -653,7 +720,7 @@
         } else {
 
             elements.download.textContent =
-                originalButtonText;
+                downloadButtonText();
 
         }
 
@@ -696,6 +763,72 @@
     /* ======================================
        AUDIO DOWNLOAD CARD
     ====================================== */
+
+    // Show duration independently of the browser's native player controls.
+    function previewDuration(value) {
+        if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return "";
+        const seconds = Math.max(1, Math.floor(value));
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const rest = String(seconds % 60).padStart(2, "0");
+        return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
+    }
+
+    function configurePreview(player, item, path, parent, details, baseDetails, isVideo, index = 0) {
+        const posterPath = isVideo ? safeMediaPath(item.poster_url, "preview") : null;
+        const hasPoster = !!posterPath && /-poster\.jpg$/.test(posterPath);
+        if (hasPoster) player.poster = posterPath;
+        // Metadata is cheap relative to full media. Only the first video without
+        // a server poster gets an eager first-frame fallback.
+        player.preload = isVideo && !hasPoster && index === 0 ? "auto" : "metadata";
+        const note = createElement("p", "media-meta", "Loading preview…");
+        note.setAttribute("role", "status");
+        const updateDuration = (value) => {
+            const duration = previewDuration(value);
+            details.textContent = [baseDetails, duration ? `Duration: ${duration}` : ""].filter(Boolean).join(" • ");
+        };
+        updateDuration(item.duration_seconds);
+        player.addEventListener("loadedmetadata", () => {
+            if (Number.isFinite(player.duration) && player.duration > 0) updateDuration(player.duration);
+            note.textContent = isVideo && !hasPoster && player.readyState < 2 ? "Press play to preview the video." : "";
+            note.hidden = !note.textContent;
+        });
+        player.addEventListener("loadeddata", () => { note.hidden = true; });
+        player.addEventListener("playing", () => { note.hidden = true; });
+        player.addEventListener("error", () => {
+            note.textContent = "Preview unavailable. You can still try downloading the file.";
+            note.hidden = false;
+        });
+        if (hasPoster && previewDuration(item.duration_seconds)) note.hidden = true;
+        parent.append(player, note);
+        player.src = path;
+        if (isVideo && !hasPoster && index !== 0) previewObserver?.observe(player);
+    }
+
+    function configurePhotoPreview(image, item, path, parent, details, baseDetails, index) {
+        const note = createElement("p", "media-meta", "Loading photo preview…");
+        note.setAttribute("role", "status");
+        const updateDimensions = (width, height) => {
+            const valid = Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0;
+            details.textContent = [baseDetails, valid ? `${width} × ${height} px` : ""].filter(Boolean).join(" • ");
+        };
+        updateDimensions(item.width, item.height);
+        image.alt = `Instagram photo ${index + 1}`;
+        image.loading = index < 2 ? "eager" : "lazy";
+        image.decoding = "async";
+        image.className = "media-preview";
+        image.addEventListener("load", () => {
+            updateDimensions(image.naturalWidth, image.naturalHeight);
+            note.hidden = true;
+        });
+        image.addEventListener("error", () => {
+            image.hidden = true;
+            note.textContent = "Photo preview unavailable. You can still try downloading the file.";
+            note.hidden = false;
+        });
+        parent.append(image, note);
+        image.src = path;
+    }
 
     function createAudioCard(audio, title = "Download Audio") {
 
@@ -749,6 +882,8 @@
 
         );
 
+        const baseDetails = [extension.toUpperCase(), formatBytes(audio.size_bytes)].filter(Boolean).join(" • ");
+        const details = createElement("p", "media-meta", baseDetails);
         const previewPath = safeMediaPath(
 
             audio.preview_url,
@@ -771,31 +906,15 @@
 
             player.controls = true;
 
-            player.preload = "none";
-
-            player.src = previewPath;
-
             player.className = "audio-player";
 
             player.setAttribute("aria-label", "Audio preview");
 
-            card.append(player);
+            configurePreview(player, audio, previewPath, card, details, baseDetails, false);
 
         }
 
-        const details = [
-
-            extension.toUpperCase(),
-
-            formatBytes(audio.size_bytes)
-
-        ].filter(Boolean).join(" • ");
-
-        card.append(
-
-            createElement("p", "media-meta", details)
-
-        );
+        card.append(details);
 
         const link = createDownloadLink(
 
@@ -886,6 +1005,10 @@
         }
 
         const card = createElement("article", "media-card");
+        const baseDetails = [extension.toUpperCase(), formatBytes(item.size_bytes)].filter(Boolean).join(" • ");
+        const photoDimensions = isPhoto && Number.isInteger(item.width) && Number.isInteger(item.height)
+            && item.width > 0 && item.height > 0 ? ` • ${item.width} × ${item.height} px` : "";
+        const metadata = createElement("p", "media-meta", baseDetails + photoDimensions);
 
         const previewPath = safeMediaPath(
 
@@ -910,17 +1033,7 @@
 
                 const image = document.createElement("img");
 
-                image.src = previewPath;
-
-                image.alt = `Instagram photo ${index + 1}`;
-
-                image.loading = "lazy";
-
-                image.decoding = "async";
-
-                image.className = "media-preview";
-
-                card.append(image);
+                configurePhotoPreview(image, item, previewPath, card, metadata, baseDetails, index);
 
             } else if (
 
@@ -934,11 +1047,7 @@
 
                 video.controls = true;
 
-                video.preload = "none";
-
                 video.playsInline = true;
-
-                video.src = previewPath;
 
                 video.setAttribute(
 
@@ -948,7 +1057,7 @@
 
                 );
 
-                card.append(video);
+                configurePreview(video, item, previewPath, card, metadata, baseDetails, true, index);
 
             }
 
@@ -970,19 +1079,7 @@
 
         );
 
-        const metadata = [
-
-            extension.toUpperCase(),
-
-            formatBytes(item.size_bytes)
-
-        ].filter(Boolean).join(" • ");
-
-        info.append(
-
-            createElement("p", "media-meta", metadata)
-
-        );
+        info.append(metadata);
 
         const actions = createElement(
 
@@ -1296,7 +1393,7 @@
 
         /* Partial result warnings */
 
-        if (data.partial) {
+        if (data.partial && !data.warning && !data.audio_warning) {
 
             fragment.append(
 
@@ -1436,6 +1533,7 @@
 
                     });
 
+                previewObserver?.disconnect();
                 elements.results.replaceChildren();
 
                 elements.results.hidden = true;
@@ -1546,6 +1644,12 @@
 
         }
 
+        if (state.currentType === "ReelAudio" && !/^\/reel\/[A-Za-z0-9_-]{1,64}\/?$/.test(new URL(normalizedUrl).pathname)) {
+            showStatus("Paste an Instagram Reel link (/reel/...). Direct audio pages are not supported.", "error");
+            elements.url.focus();
+            return;
+        }
+
         if (!elements.permission.checked) {
 
             showStatus(
@@ -1564,7 +1668,7 @@
 
         resetResults();
 
-        const audioOnly = state.currentType === "Audio";
+        const audioOnly = isAudioOnly();
 
         const includeAudio =
 
@@ -1699,12 +1803,12 @@
                 showStatus(
 
                     data.partial
+                        ? "Available downloads are ready. Some requested items could not be processed."
+                        : (data.warning || data.audio_warning)
+                            ? "Your media is ready to download. See the notes below."
+                            : "Your media is ready to download.",
 
-                        ? "Available media is ready. Some items could not be processed."
-
-                        : "Your media is ready to download.",
-
-                    data.partial ? "warning" : "success"
+                    data.partial || data.warning || data.audio_warning ? "warning" : "success"
 
                 );
 
@@ -1860,7 +1964,12 @@
 
         "change",
 
-        updateAudioSettings
+        () => {
+            if (!isAudioOnly()) {
+                state.audioPreferences[state.currentType] = elements.includeAudio.checked;
+            }
+            updateAudioSettings();
+        }
 
     );
 
@@ -1927,5 +2036,5 @@
 })();
 
 /* ==========================================
-   END OF V4 DOWNLOADER ENGINE
+   END OF V4.2.1 DOWNLOADER ENGINE
 ========================================== */

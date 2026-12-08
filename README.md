@@ -16,7 +16,8 @@ https://instadownload-dr.onrender.com/
 - Instagram Video Downloader
 - Instagram Story Downloader
 - Instagram Highlights Downloader
-- Instagram Audio Downloader
+- Instagram Audio Downloader (authorized Reel/video audio extraction)
+- Instagram Reel Audio Downloader (Reel links, audio only)
 - Carousel Media Download
 - Multiple Media Downloads
 - ZIP Download Support
@@ -226,10 +227,14 @@ Public availability does not automatically grant permission to download or reuse
 
 - Instagram may restrict automated media access.
 - Stories and Highlights may not be downloadable.
-- Direct Instagram audio links may not be supported.
+- Direct Instagram audio-page links are not supported by the current extractor.
+- Login-restricted Stories are not supported.
+- Music attached to photo-only posts is not separately extracted.
+- Reel Audio extracts the audio present in a Reel, not necessarily a full song.
 - Some media files may not contain audio.
 - Audio conversion requires a compatible FFmpeg installation.
 - Target image compression sizes are not guaranteed.
+- Optional browser PNG optimization tries a smaller lossless encoding of canvas pixels (up to 4 megapixels); original metadata and color profiles may not be preserved in re-encoded output. If no smaller same-format/same-size result is found, the original is kept.
 - Animated images may lose animation during browser processing.
 - Hosting resource limits may affect download availability.
 - Rate limiting and temporary storage controls are process-local.

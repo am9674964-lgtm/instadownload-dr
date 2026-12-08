@@ -257,6 +257,7 @@
             "/instagram-highlights-downloader",
 
             "/instagram-audio-downloader",
+            "/instagram-reels-audio-downloader",
 
             "/instagram-carousel-downloader",
 
@@ -524,6 +525,7 @@
         "audio",
 
         "carousel",
+        "reel_audio",
 
         "image_compressor",
 

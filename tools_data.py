@@ -687,7 +687,7 @@ TOOLS = {
             "in MP3 or M4A format."
         ),
 
-        "placeholder": "Paste Instagram Reel, Video or Audio link...",
+        "placeholder": "Paste Instagram Reel or Video link...",
 
         "intro": [
 
@@ -984,6 +984,31 @@ TOOLS = {
 
 }
 
+
+# Dedicated Reel audio mode uses the existing authorized audio extraction engine.
+TOOLS["instagram-reels-audio-downloader"] = {
+    "path": "/instagram-reels-audio-downloader",
+    "type": "ReelAudio",
+    "title": "Instagram Reel Audio Downloader - Reel to MP3 & M4A | Insta Download Dr",
+    "description": "Extract audio only from supported Instagram Reels in MP3 or M4A. Preview and save audio you own or have permission to download.",
+    "heading": "Instagram Reel Audio Downloader",
+    "subtitle": "Convert accessible, authorized Instagram Reels to MP3 or M4A without keeping the video.",
+    "placeholder": "Paste Instagram Reel link here...",
+    "intro": [
+        "Use Reel Audio when you only need the audio track of a Reel that you own or have permission to download.",
+        "Paste the Reel share link, choose MP3 or M4A and confirm permission. The available audio can be previewed before saving."
+    ],
+    "sections": [
+        {"heading": "Convert a Reel to MP3", "paragraphs": ["Choose MP3 and an output bitrate of 128, 192 or 320 kbps. The higher setting cannot recover quality absent from the source."]},
+        {"heading": "Save Reel Audio as M4A", "paragraphs": ["M4A uses AAC conversion. The output may differ from the original encoded stream."]},
+        {"heading": "Reel Links and Audio Page Links", "paragraphs": ["Use a normal Instagram Reel link, not a direct Instagram audio page. This tool does not support direct audio-page downloads, private or login-restricted media.", "The result is the audio present in the Reel, not necessarily the full song or a separate music track. Only download audio you have the right to save."]}
+    ],
+    "faqs": [
+        {"question": "Will I receive a video file?", "answer": "No. Reel Audio returns audio only when extraction succeeds."},
+        {"question": "Can I download the complete song?", "answer": "Not necessarily. The tool extracts the audio available in the Reel, which may be a short clip or contain other sounds."},
+        {"question": "Why does my audio page link fail?", "answer": "Direct Instagram audio pages are not supported. Use an authorized Reel link containing the audio instead."}
+    ]
+}
 
 # ==========================================
 # TOOL DATA HELPERS

@@ -3,9 +3,9 @@
 <html lang="en">
 <head>
 <link rel="stylesheet"
-      href="{{ url_for('static', filename='style.css') }}">
+      href="{{ url_for('static', filename='style.css') }}?v=4.2.1">
 
-<script src="{{ url_for('static', filename='cookie-consent.js') }}"
+<script src="{{ url_for('static', filename='cookie-consent.js') }}?v=4.2"
         defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1224,7 +1224,7 @@ footer p {
 
             <div class="preview">
 
-                <h3>Compressed Image</h3>
+                <h3 id="outputHeading">Output Image</h3>
 
                 <img
                     id="compressedPreview"
@@ -1613,6 +1613,7 @@ footer p {
 
 </footer>
 
+<script src="{{ url_for('static', filename='png-optimizer.js') }}?v=4.2"></script>
 <script>
 
 "use strict";
@@ -1890,7 +1891,7 @@ function updateSettings() {
 
         $("formatNote").textContent =
 
-            "PNG uses lossless encoding. " +
+            "PNG uses lossless encoding. For images up to 4 megapixels, an additional local optimization is attempted when supported by your browser. " +
 
             "Quality control does not apply. " +
 
@@ -2409,7 +2410,12 @@ async function compressToTarget(
 
     let height = originalHeight;
 
-    let bestSmallest = null;
+    let bestSmallest = currentFile.type === type
+        ? {blob: currentFile, width: originalWidth, height: originalHeight, originalKept: true}
+        : null;
+    if (bestSmallest && currentFile.size <= targetBytes) {
+        return bestSmallest;
+    }
 
     const maxResizeAttempts =
         allowResize ? 12 : 1;
@@ -2450,15 +2456,10 @@ async function compressToTarget(
 
         if (type === "image/png") {
 
-            const blob = await encodeImage(
-
-                canvas,
-
-                type,
-
-                1
-
-            );
+            let blob = await encodeImage(canvas, type, 1);
+            if (attempt === 0 && typeof window.instaDrOptimizePng === "function") {
+                blob = await window.instaDrOptimizePng(canvas, blob);
+            }
 
             const candidate = {
 
@@ -2692,15 +2693,10 @@ async function compressByQuality(canvas, type) {
 
     );
 
-    const blob = await encodeImage(
-
-        canvas,
-
-        type,
-
-        Number(quality.value) / 100
-
-    );
+    let blob = await encodeImage(canvas, type, Number(quality.value) / 100);
+    if (type === "image/png" && typeof window.instaDrOptimizePng === "function") {
+        blob = await window.instaDrOptimizePng(canvas, blob);
+    }
 
     return {
 
@@ -2717,7 +2713,18 @@ async function compressByQuality(canvas, type) {
 
 /* DISPLAY RESULTS */
 
+function keepSmallerOriginal(result) {
+    if (result.blob.type === currentFile.type &&
+        result.width === sourceImage.naturalWidth &&
+        result.height === sourceImage.naturalHeight &&
+        result.blob.size >= currentFile.size) {
+        return {blob: currentFile, width: result.width, height: result.height, originalKept: true};
+    }
+    return result;
+}
+
 function showResult(result, targetBytes) {
+    $("outputHeading").textContent = result.originalKept ? "Original Kept" : "Output Image";
 
     compressedURL =
         URL.createObjectURL(result.blob);
@@ -2807,13 +2814,13 @@ function showResult(result, targetBytes) {
 
         baseName +
 
-        "-compressed." +
+        (result.originalKept ? "-original." : saved > 0 ? "-compressed." : "-output.") +
 
         extension;
 
     downloadButton.textContent =
 
-        "Download Compressed Image (" +
+        (result.originalKept ? "Download Original Image (" : saved > 0 ? "Download Compressed Image (" : "Download Output Image (") +
 
         formatName(result.blob.type) +
 
@@ -2821,7 +2828,14 @@ function showResult(result, targetBytes) {
 
     $("resultSection").hidden = false;
 
-    if (
+    if (result.originalKept) {
+        const message = targetBytes && result.blob.size > targetBytes
+            ? "Target size not reached. Original kept because no smaller output was found. Try WebP or allow resizing."
+            : targetBytes
+                ? "Original already meets the target size. No re-encoding needed."
+                : "Original kept: re-encoding did not reduce file size. Try WebP or JPG if appropriate.";
+        setStatus(message, targetBytes && result.blob.size <= targetBytes ? "success" : "warning");
+    } else if (
         targetBytes &&
         result.blob.size > targetBytes
     ) {
@@ -2985,7 +2999,7 @@ compressButton.addEventListener("click", async () => {
 
         }
 
-        showResult(result, targetBytes);
+        showResult(keepSmallerOriginal(result), targetBytes);
 
     } catch (error) {
 

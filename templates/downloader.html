@@ -130,8 +130,8 @@
             ),
 
             (
-                "/instagram-carousel-downloader",
-                "Carousel"
+                "/instagram-reels-audio-downloader",
+                "Reel Audio"
             )
 
         ] %}
@@ -160,6 +160,7 @@
         <!-- DOWNLOAD FORM -->
 
         <form id="downloadForm"
+              method="post"
               data-default-type="{{ tool.type }}"
               novalidate>
 
@@ -176,7 +177,6 @@
 
                     <input type="url"
                            id="instagramUrl"
-                           name="instagram_url"
                            placeholder="{{ tool.placeholder }}"
                            maxlength="2048"
                            autocomplete="off"
@@ -209,6 +209,16 @@
                     Paste a supported Instagram media link.
 
                     Private or restricted content is not supported.
+                    {% if tool.type == "Highlight" %}
+                    A share link with a selected media ID requests only that item.
+                    A collection link without an item ID may return multiple files.
+                    {% elif tool.type == "Story" %}
+                    Stories requiring Instagram login are not supported.
+                    {% elif tool.type == "ReelAudio" %}
+                    Use an authorized Reel link to extract audio only. Direct audio pages are not supported.
+                    {% elif tool.type == "Audio" %}
+                    Use an authorized Reel or video link. Direct audio pages are not supported.
+                    {% endif %}
 
                 </p>
 
@@ -225,14 +235,14 @@
 
                     <input type="checkbox"
                            id="includeAudio"
-                           checked
-                           {% if tool.type == "Audio" %}
+                           {% if tool.type != "Post" %}checked{% endif %}
+                           {% if tool.type in ("Audio", "ReelAudio") %}
                            disabled
                            {% endif %}>
 
-                    <span>
+                    <span id="includeAudioLabel">
 
-                        {% if tool.type == "Audio" %}
+                        {% if tool.type in ("Audio", "ReelAudio") %}
 
                             Extract available audio only
 
@@ -341,9 +351,12 @@
 
             <button type="submit"
                     id="downloadBtn"
-                    class="main-btn">
+                    class="main-btn"
+                    disabled>
 
-                {% if tool.type == "Audio" %}
+                {% if tool.type == "ReelAudio" %}
+                    Download Reel Audio
+                {% elif tool.type == "Audio" %}
 
                     Download Audio
 
@@ -1027,6 +1040,12 @@
             ),
 
             (
+                "/instagram-reels-audio-downloader",
+                "Instagram Reel Audio Downloader",
+                "Extract audio only from authorized Reels."
+            ),
+
+            (
                 "/instagram-carousel-downloader",
                 "Instagram Carousel Downloader",
                 "Save available media from multiple-item posts."
@@ -1122,7 +1141,7 @@
 
 {% block scripts %}
 
-<script src="{{ url_for('static', filename='downloader.js') }}"
+<script src="{{ url_for('static', filename='downloader.js') }}?v=4.2.1"
         defer>
 </script>
 
