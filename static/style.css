@@ -1000,6 +1000,11 @@ input[type="range"] {
 
 }
 
+/* Keep Clear text readable on its light red background. */
+.clear-btn {
+    color: #991b1b;
+}
+
 .clear-btn:hover,
 
 .btn-danger:hover {
@@ -1086,6 +1091,8 @@ input[type="range"] {
 
 }
 
+.downloader-card .audio-options h2,
+
 .audio-options h3,
 
 .audio-settings h3 {
@@ -1094,6 +1101,11 @@ input[type="range"] {
 
     margin: 0 0 12px;
 
+}
+
+/* Preserve the original audio heading alignment after H3 -> H2. */
+.downloader-card .audio-options h2 {
+    text-align: inherit;
 }
 
 .settings-grid {

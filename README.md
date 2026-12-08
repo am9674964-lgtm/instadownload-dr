@@ -22,11 +22,16 @@ https://instadownload-dr.onrender.com/
 - Multiple Media Downloads
 - ZIP Download Support
 - Media Preview
+- Automatic separate DASH video/audio merging for supported Instagram media (FFmpeg required)
 - Separate Audio Download
 - MP3 and M4A Audio Conversion
 - MP3 Quality Options: 128, 192 and 320 kbps
 
 Media availability depends on Instagram access restrictions, source formats and extractor support.
+
+V4.3 combines the V4.2.2 heading/contrast accessibility changes with the DASH stream-selection and merge update. MP4 video is stream-copied when merging; audio is encoded to AAC. H.264 video is preferred when available for compatibility. Some source video codecs may still require a compatible player. Audio-only requests prefer a separate audio stream. The separate MP3/M4A conversion settings remain unchanged.
+
+Local validation is required before deployment. Test an authorized Reel with separate DASH streams in Reels (with and without separate audio enabled), Reel Audio MP3, Reel Audio M4A, and a previously working Reel, photo/carousel, and Highlight. Stories requiring login and direct Instagram audio pages remain unsupported. Music on photo-only posts is not newly supported by this change. The existing PNG optimizer is retained.
 
 ### Image Compressor
 

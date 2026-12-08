@@ -31,6 +31,7 @@ from flask import (
 )
 
 from yt_dlp import YoutubeDL
+from yt_dlp.utils import DownloadError
 from tools_data import TOOLS
 
 
@@ -829,6 +830,10 @@ def highlight_entry_matches(entry, media_id):
     )
 
 
+class InstagramAudienceRestricted(Exception):
+    """Instagram explicitly reports an audience restriction."""
+
+
 def download_available_media(
     url,
     job_id,
@@ -867,10 +872,20 @@ def download_available_media(
 
     options = {
 
+        # Instagram may expose separate DASH video and audio streams.
+        # Prefer a known audio/video pair, even when "best" also lists
+        # progressive MP4 URLs with unknown codec information.
+        # Keep progressive and genuinely silent video fallbacks.
         "format": (
-            "bestaudio[ext=m4a]/bestaudio/best"
-            if audio_only
-            else "best[ext=mp4]/best"
+            "bestaudio[ext=m4a]/bestaudio/best[ext=mp4]/best"
+            if audio_only else (
+                "bestvideo[ext=mp4][vcodec^=avc]+bestaudio[ext=m4a]/"
+                "bestvideo[ext=mp4]+bestaudio[ext=m4a]/"
+                "bestvideo[ext=mp4]+bestaudio/"
+                "bestvideo+bestaudio/"
+                "best[ext=mp4]/best/bestvideo[ext=mp4]/bestvideo"
+                if FFMPEG else "best[ext=mp4]/best/bestvideo[ext=mp4]/bestvideo"
+            )
         ),
 
         "outtmpl": str(
@@ -903,6 +918,22 @@ def download_available_media(
         "cachedir": False
 
     }
+
+    if FFMPEG:
+        # Use the same executable as the successful standalone FFmpeg tests,
+        # including the executable bundled by imageio-ffmpeg on Windows.
+        options["ffmpeg_location"] = str(Path(FFMPEG).resolve())
+        if not audio_only:
+            options["merge_output_format"] = "mp4"
+            # The merger normally stream-copies both tracks. Keep video
+            # untouched but encode the audio as AAC, matching the tested
+            # merge and improving compatibility with MP4 players.
+            options["postprocessor_args"] = {
+                "merger+ffmpeg_o": [
+                    "-c:a", "aac", "-b:a", "128k",
+                    "-movflags", "+faststart"
+                ]
+            }
 
     try:
 
@@ -937,6 +968,14 @@ def download_available_media(
         )
 
         remove_job(job_id)
+
+        if isinstance(error, DownloadError):
+            detail = str(error).lower().replace("’", "'")
+            if (
+                "this content isn't available to everyone" in detail
+                or "it can't be seen by certain audiences" in detail
+            ):
+                raise InstagramAudienceRestricted() from None
 
         return []
 
@@ -1845,6 +1884,13 @@ def download():
 
         return jsonify(result)
 
+    except InstagramAudienceRestricted:
+
+        return jsonify(error=(
+            "This content is restricted by Instagram for certain audiences. "
+            "Our service cannot access it. Please try another authorized public post."
+        )), 422
+
     except Exception:
 
         app.logger.exception(
@@ -2133,7 +2179,7 @@ def health():
     return jsonify({
 
         "status": "ok",
-        "version": "4.2.1",
+        "version": "4.3.1",
         "seo_tools": len(TOOLS),
         "audio_conversion_available": bool(FFMPEG)
 
