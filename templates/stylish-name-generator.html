@@ -1,0 +1,565 @@
+
+{% extends "base.html" %}
+
+{% block title %}Stylish Name Generator - Cool Names & Fancy Fonts{% endblock %}
+
+{% block description %}Create stylish names, fancy text, gaming names and cool Instagram display names. Generate and copy over 100 name variations for free.{% endblock %}
+
+{% block canonical %}https://instadownload-dr.onrender.com/stylish-name-generator{% endblock %}
+
+{% block content %}
+
+<style>
+.sn-tool {
+    max-width: 950px;
+    margin: 35px auto;
+    padding: 20px;
+    color: #222;
+}
+
+.sn-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.sn-heading h1 {
+    color: #833ab4;
+    font-size: clamp(27px, 5vw, 42px);
+}
+
+.sn-heading p {
+    color: #555;
+    line-height: 1.7;
+}
+
+.sn-panel {
+    background: white;
+    border: 1px solid #e5e1eb;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 8px 30px #00000008;
+}
+
+.sn-panel label {
+    display: block;
+    font-weight: 600;
+    margin: 15px 0 8px;
+}
+
+.sn-panel input,
+.sn-panel select {
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    border: 1px solid #c9c5cf;
+    border-radius: 10px;
+    background: white;
+    color: #222;
+    box-sizing: border-box;
+}
+
+.sn-generate {
+    width: 100%;
+    margin-top: 20px;
+    padding: 16px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg,#833ab4,#c52962);
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sn-results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.sn-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px;
+    background: white;
+    border: 1px solid #e5e1eb;
+    border-radius: 12px;
+    min-width: 0;
+}
+
+.sn-name {
+    font-size: 19px;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    white-space: pre-wrap;
+    user-select: text;
+}
+
+.sn-copy {
+    flex-shrink: 0;
+    padding: 10px 15px;
+    background: #f2eaf8;
+    color: #65268c;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sn-copy:hover {
+    background: #e7d7f2;
+}
+
+.sn-info {
+    margin-top: 40px;
+    line-height: 1.8;
+}
+
+.sn-info h2 {
+    margin: 24px 0 12px;
+}
+
+.sn-info details {
+    padding: 15px;
+    margin-bottom: 10px;
+    background: white;
+    border: 1px solid #e5e1eb;
+    border-radius: 10px;
+}
+
+.sn-info summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.sn-tool button:focus-visible,
+.sn-tool input:focus-visible,
+.sn-tool select:focus-visible {
+    outline: 3px solid #833ab4;
+    outline-offset: 3px;
+}
+
+#snStatus {
+    margin-top: 16px;
+    color: #555;
+}
+
+@media(max-width:650px) {
+    .sn-tool {
+        margin: 15px auto;
+        padding: 12px;
+    }
+
+    .sn-panel {
+        padding: 16px;
+    }
+
+    .sn-results {
+        grid-template-columns: 1fr;
+    }
+
+    .sn-card {
+        padding: 14px;
+    }
+}
+</style>
+
+<div class="sn-tool">
+
+    <div class="sn-heading">
+        <h1>Cool &amp; Stylish Name Generator</h1>
+        <p>
+            Create fancy names, cool text, gaming names
+            and stylish Instagram display names instantly.
+        </p>
+    </div>
+
+    <form id="snForm" class="sn-panel">
+
+        <label for="snInput">Enter Your Name or Text</label>
+
+        <input type="text"
+               id="snInput"
+               placeholder="Type your name here..."
+               value="Your Name"
+               maxlength="40"
+               autocomplete="off">
+
+        <label for="snCategory">Select Name Style</label>
+
+        <select id="snCategory">
+            <option value="all">All Styles</option>
+            <option value="fonts">Fancy Fonts</option>
+            <option value="gaming">Gaming Names</option>
+            <option value="decorative">Decorative Names</option>
+        </select>
+
+        <button type="submit" class="sn-generate">
+            Generate Stylish Names
+        </button>
+
+        <p id="snStatus" role="status"></p>
+
+    </form>
+
+    <div id="snResults" class="sn-results"></div>
+
+    <section class="sn-info">
+
+        <h2>Free Stylish Name Generator</h2>
+
+        <p>
+            Transform ordinary names into creative Unicode
+            text styles. Explore fancy fonts, decorative
+            symbols, gaming names and social media display
+            names without installing any application.
+        </p>
+
+        <h2>How to Create a Stylish Name</h2>
+
+        <ol>
+            <li>Enter your name or text.</li>
+            <li>Select your favorite style category.</li>
+            <li>Browse the generated names.</li>
+            <li>Click Copy next to your favorite name.</li>
+            <li>Paste it into a supported profile or game.</li>
+        </ol>
+
+        <h2>Frequently Asked Questions</h2>
+
+        <details>
+            <summary>Is this stylish name generator free?</summary>
+            <p>
+                Yes. No registration or payment is required.
+            </p>
+        </details>
+
+        <details>
+            <summary>Can I use these names on Instagram?</summary>
+            <p>
+                Many styles work in Instagram display names,
+                bios and captions. Instagram usernames have
+                stricter character restrictions.
+            </p>
+        </details>
+
+        <details>
+            <summary>Can I create gaming names?</summary>
+            <p>
+                Yes. Gaming styles are available, but
+                supported characters and length limits
+                depend on the game.
+            </p>
+        </details>
+
+        <details>
+            <summary>Why are some characters not visible?</summary>
+            <p>
+                Unicode character support varies between
+                devices, applications and operating systems.
+            </p>
+        </details>
+
+        <details>
+            <summary>Is my text uploaded to a server?</summary>
+            <p>
+                No. Name generation happens locally
+                in your browser.
+            </p>
+        </details>
+
+        <h2>Try Our Other Free Tools</h2>
+
+        <p>
+            <a href="/instagram-bio-generator">
+                Instagram Bio Generator
+            </a>
+        </p>
+
+        <p>
+            <a href="/">
+                Instagram Downloader
+            </a>
+        </p>
+
+    </section>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const input = document.getElementById("snInput");
+    const category = document.getElementById("snCategory");
+    const results = document.getElementById("snResults");
+    const status = document.getElementById("snStatus");
+    const form = document.getElementById("snForm");
+
+    const fonts = [
+        {
+            upper: 0x1D400,
+            lower: 0x1D41A,
+            digit: 0x1D7CE
+        },
+        {
+            upper: 0x1D434,
+            lower: 0x1D44E,
+            exceptions: { h: "ℎ" }
+        },
+        {
+            upper: 0x1D468,
+            lower: 0x1D482
+        },
+        {
+            upper: 0x1D4D0,
+            lower: 0x1D4EA
+        },
+        {
+            upper: 0x1D56C,
+            lower: 0x1D586
+        },
+        {
+            upper: 0x1D5A0,
+            lower: 0x1D5BA,
+            digit: 0x1D7E2
+        },
+        {
+            upper: 0x1D5D4,
+            lower: 0x1D5EE,
+            digit: 0x1D7EC
+        },
+        {
+            upper: 0x1D63C,
+            lower: 0x1D656
+        },
+        {
+            upper: 0x1D670,
+            lower: 0x1D68A,
+            digit: 0x1D7F6
+        },
+        {
+            upper: 0xFF21,
+            lower: 0xFF41,
+            digit: 0xFF10
+        },
+        {
+            upper: 0x24B6,
+            lower: 0x24D0
+        },
+        {
+            upper: 0x1D538,
+            lower: 0x1D552,
+            digit: 0x1D7D8,
+            exceptions: {
+                C: "ℂ",
+                H: "ℍ",
+                N: "ℕ",
+                P: "ℙ",
+                Q: "ℚ",
+                R: "ℝ",
+                Z: "ℤ"
+            }
+        }
+    ];
+
+    const decorations = [
+        ["꧁", "꧂"],
+        ["★彡 ", " 彡★"],
+        ["『", "』"],
+        ["♡ ", " ♡"],
+        ["✧ ", " ✧"],
+        ["༺", "༻"],
+        ["✦ ", " ✦"],
+        ["☾ ", " ☽"],
+        ["❀ ", " ❀"],
+        ["𓆩", "𓆪"]
+    ];
+
+    const gaming = [
+        ["꧁༒", "༒꧂"],
+        ["亗 ", " 亗"],
+        ["乂 ", " 乂"],
+        ["么 ", " 么"],
+        ["⚡", "⚡"],
+        ["ᴹᴿメ", ""],
+        ["『", "』ツ"],
+        ["×͜× ", ""],
+        ["☠︎ ", " ☠︎"],
+        ["♛ ", " ♛"],
+        ["", "々"],
+        ["ᏞᎬᏀᎬΝᎠ・", ""]
+    ];
+
+    function transform(text, font) {
+        return Array.from(text).map(function (char) {
+
+            if (
+                font.exceptions &&
+                Object.prototype.hasOwnProperty.call(
+                    font.exceptions, char
+                )
+            ) {
+                return font.exceptions[char];
+            }
+
+            const code = char.codePointAt(0);
+
+            if (code >= 65 && code <= 90) {
+                return String.fromCodePoint(
+                    font.upper + code - 65
+                );
+            }
+
+            if (code >= 97 && code <= 122) {
+                return String.fromCodePoint(
+                    font.lower + code - 97
+                );
+            }
+
+            if (code >= 48 && code <= 57 && font.digit) {
+                return String.fromCodePoint(
+                    font.digit + code - 48
+                );
+            }
+
+            return char;
+
+        }).join("");
+    }
+
+    async function copyName(text, button) {
+        try {
+            await navigator.clipboard.writeText(text);
+
+            button.textContent = "Copied!";
+            status.textContent = "Name copied successfully.";
+
+            setTimeout(function () {
+                button.textContent = "Copy";
+            }, 1600);
+
+        } catch (error) {
+            status.textContent =
+                "Please select and copy the name manually.";
+        }
+    }
+
+    function createCard(text) {
+        const card = document.createElement("div");
+        card.className = "sn-card";
+
+        const name = document.createElement("span");
+        name.className = "sn-name";
+        name.textContent = text;
+
+        const button = document.createElement("button");
+        button.className = "sn-copy";
+        button.type = "button";
+        button.textContent = "Copy";
+        button.setAttribute("aria-label", "Copy stylish name");
+
+        button.addEventListener("click", function () {
+            copyName(text, button);
+        });
+
+        card.append(name, button);
+
+        return card;
+    }
+
+    function generateNames() {
+
+        const text = input.value.trim();
+        const selected = category.value;
+
+        results.replaceChildren();
+
+        if (!text) {
+            status.textContent =
+                "Enter your name to generate styles.";
+            return;
+        }
+
+        const fontNames = [
+            ...new Set(
+                fonts.map(function (font) {
+                    return transform(text, font);
+                })
+            )
+        ].filter(function (name) {
+            return name !== text;
+        });
+
+        const decorativeNames = [];
+        const gamingNames = [];
+
+        [text, ...fontNames].forEach(function (name) {
+
+            decorations.forEach(function (pair) {
+                decorativeNames.push(
+                    pair[0] + name + pair[1]
+                );
+            });
+
+        });
+
+        [text, ...fontNames.slice(0, 3)]
+            .forEach(function (name) {
+
+                gaming.forEach(function (pair) {
+                    gamingNames.push(
+                        pair[0] + name + pair[1]
+                    );
+                });
+
+            });
+
+        let names;
+
+        if (selected === "fonts") {
+            names = fontNames;
+        } else if (selected === "gaming") {
+            names = gamingNames;
+        } else if (selected === "decorative") {
+            names = decorativeNames;
+        } else {
+            names = [
+                ...fontNames,
+                ...gamingNames,
+                ...decorativeNames
+            ];
+        }
+
+        names = [...new Set(names)];
+
+        const fragment = document.createDocumentFragment();
+
+        names.forEach(function (name) {
+            fragment.appendChild(createCard(name));
+        });
+
+        results.appendChild(fragment);
+
+        status.textContent = names.length
+            ? names.length + " stylish names generated."
+            : "Try English letters for more font styles.";
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        generateNames();
+    });
+
+    input.addEventListener("input", generateNames);
+    category.addEventListener("change", generateNames);
+
+    generateNames();
+
+})();
+</script>
+
+{% endblock %}
