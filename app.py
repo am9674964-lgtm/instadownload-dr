@@ -2171,6 +2171,10 @@ def image_resizer():
 @app.route("/instagram-bio-generator")
 def instagram_bio_generator():
     return render_template("bio-generator.html")
+
+@app.route("/stylish-name-generator")
+def stylish_name_generator():
+    return render_template("stylish-name-generator.html")
 # ==========================================
 # SERVER HEALTH
 # ==========================================
