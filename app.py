@@ -2168,7 +2168,9 @@ def image_resizer():
         "resizer.html"
     )
 
-
+@app.route("/instagram-bio-generator")
+def instagram_bio_generator():
+    return render_template("bio-generator.html")
 # ==========================================
 # SERVER HEALTH
 # ==========================================
