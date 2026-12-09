@@ -2175,6 +2175,10 @@ def instagram_bio_generator():
 @app.route("/stylish-name-generator")
 def stylish_name_generator():
     return render_template("stylish-name-generator.html")
+
+@app.route("/creative-tools")
+def creative_home():
+    return render_template("creative-home.html")
 # ==========================================
 # SERVER HEALTH
 # ==========================================
