@@ -1,0 +1,323 @@
+
+{% extends "base.html" %}
+
+{% block title %}Insta Creative Studio - Free Bio & Name Generators{% endblock %}
+
+{% block description %}Create stylish Instagram bios, fancy names and creative text with free online tools from Insta Creative Studio.{% endblock %}
+
+{% block canonical %}https://instadownload-dr.onrender.com/creative-tools{% endblock %}
+
+{% block content %}
+
+<style>
+.creative-home {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+    color: #24202b;
+}
+
+.creative-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.creative-brand strong {
+    font-size: 23px;
+    color: #833ab4;
+}
+
+.creative-brand a {
+    color: #65268c;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.creative-hero {
+    text-align: center;
+    padding: 65px 25px;
+    border-radius: 24px;
+    background: linear-gradient(
+        135deg, #f0e5fc, #fce9f2
+    );
+}
+
+.creative-tagline {
+    color: #65268c;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.creative-hero h1 {
+    font-size: clamp(32px, 6vw, 56px);
+    line-height: 1.2;
+    color: #65268c;
+    margin: 20px 0;
+}
+
+.creative-hero p {
+    font-size: 18px;
+    color: #62536f;
+    line-height: 1.7;
+}
+
+.creative-section-title {
+    text-align: center;
+    margin: 40px 0 22px;
+    font-size: 27px;
+}
+
+.creative-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.creative-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #e5ddeb;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 8px 25px #00000008;
+    transition: transform 0.2s;
+}
+
+.creative-card:hover {
+    transform: translateY(-3px);
+}
+
+.creative-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: #f2e8fc;
+    font-size: 30px;
+    color: #65268c;
+}
+
+.creative-card h3 {
+    font-size: 23px;
+    margin: 20px 0 12px;
+}
+
+.creative-card p {
+    color: #555;
+    line-height: 1.7;
+}
+
+.creative-example {
+    background: #f8f5fb;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 20px 0;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.creative-button {
+    display: block;
+    text-align: center;
+    padding: 15px;
+    margin-top: auto;
+    border-radius: 12px;
+    background: linear-gradient(
+        135deg, #833ab4, #c52962
+    );
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.creative-button:hover {
+    color: white;
+    opacity: 0.92;
+}
+
+.creative-home a:focus-visible {
+    outline: 3px solid #65268c;
+    outline-offset: 4px;
+}
+
+.creative-benefits {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding: 25px 15px;
+    margin-top: 30px;
+    background: #fff;
+    border: 1px solid #e5ddeb;
+    border-radius: 16px;
+    font-weight: 600;
+    color: #555;
+}
+
+.creative-info {
+    margin-top: 40px;
+    line-height: 1.8;
+}
+
+.creative-info h2 {
+    margin-bottom: 15px;
+}
+
+@media (max-width: 650px) {
+    .creative-home {
+        padding: 12px;
+        margin: 15px auto;
+    }
+
+    .creative-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .creative-hero {
+        padding: 40px 18px;
+    }
+
+    .creative-card {
+        padding: 20px;
+    }
+
+    .creative-benefits {
+        gap: 15px;
+        font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .creative-card {
+        transition: none;
+    }
+
+    .creative-card:hover {
+        transform: none;
+    }
+}
+</style>
+
+<div class="creative-home">
+
+    <div class="creative-brand">
+        <strong>✦ Insta Creative Studio</strong>
+        <a href="/">Instagram Downloader →</a>
+    </div>
+
+    <section class="creative-hero">
+
+        <div class="creative-tagline">
+            YOUR IDENTITY. YOUR STYLE.
+        </div>
+
+        <h1>Make Your Profile Stand Out.</h1>
+
+        <p>
+            Express your personality with free,
+            creative and stylish social media tools.
+        </p>
+
+    </section>
+
+    <h2 class="creative-section-title">
+        Explore Creative Tools
+    </h2>
+
+    <div class="creative-grid">
+
+        <article class="creative-card">
+
+            <div class="creative-icon"
+                 aria-hidden="true">✎</div>
+
+            <h3>Instagram Bio Generator</h3>
+
+            <p>
+                Create aesthetic, attitude, spiritual,
+                funny and professional bios in Hindi
+                and English.
+            </p>
+
+            <div class="creative-example">
+                Living slowly, dreaming deeply ✨
+                <br>
+                Peace over noise 🌿
+            </div>
+
+            <a class="creative-button"
+               href="/instagram-bio-generator">
+                Create Your Bio
+            </a>
+
+        </article>
+
+        <article class="creative-card">
+
+            <div class="creative-icon"
+                 aria-hidden="true">Aa</div>
+
+            <h3>Stylish Name Generator</h3>
+
+            <p>
+                Explore up to 190 fancy name variations,
+                decorative symbols and gaming name styles.
+            </p>
+
+            <div class="creative-example">
+                𝓓𝓻𝓮𝓪𝓶𝓮𝓻
+                <br>
+                ꧁༒Dreamer༒꧂
+            </div>
+
+            <a class="creative-button"
+               href="/stylish-name-generator">
+                Create Stylish Name
+            </a>
+
+        </article>
+
+    </div>
+
+    <div class="creative-benefits">
+        <span>✓ 100% Free</span>
+        <span>✓ No Registration</span>
+        <span>✓ Instant Results</span>
+        <span>✓ Browser-Based Tools</span>
+    </div>
+
+    <section class="creative-info">
+
+        <h2>Welcome to Insta Creative Studio</h2>
+
+        <p>
+            Insta Creative Studio is a collection of free
+            online tools designed to help you personalize
+            your social media profiles.
+        </p>
+
+        <p>
+            Generate creative Instagram bios, transform
+            ordinary text into stylish names and explore
+            different Unicode text styles.
+        </p>
+
+        <p>
+            Our generators work directly in your browser.
+            No account or paid subscription is required.
+            Character compatibility may vary by platform.
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}
