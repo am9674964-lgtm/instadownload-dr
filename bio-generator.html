@@ -1,0 +1,486 @@
+
+{% extends "base.html" %}
+
+{% block title %}Instagram Bio Generator - Free Cool & Stylish Bios{% endblock %}
+
+{% block description %}Generate creative Instagram bios in Hindi and English. Create aesthetic, attitude, spiritual, funny and stylish bios for free.{% endblock %}
+
+{% block canonical %}https://instadownload-dr.onrender.com/instagram-bio-generator{% endblock %}
+
+{% block content %}
+
+<style>
+.bio-tool {
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 20px;
+    color: #20202a;
+}
+.bio-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+.bio-heading h1 {
+    font-size: clamp(26px, 5vw, 40px);
+    color: #833ab4;
+}
+.bio-heading p {
+    color: #555;
+    line-height: 1.7;
+}
+.bio-panel {
+    background: #fff;
+    border: 1px solid #e5e1eb;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 8px 30px #00000008;
+}
+.bio-panel label {
+    display: block;
+    font-weight: 600;
+    margin: 15px 0 8px;
+}
+.bio-panel input[type="text"],
+.bio-panel select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #c9c5cf;
+    border-radius: 10px;
+    font-size: 16px;
+    background: #fff;
+    color: #222;
+    box-sizing: border-box;
+}
+.bio-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.bio-panel .bio-emoji {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+.bio-generate {
+    width: 100%;
+    padding: 15px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg,#833ab4,#c52962);
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.bio-result {
+    margin-top: 16px;
+    background: #fff;
+    border: 1px solid #ded9e7;
+    border-radius: 14px;
+    padding: 18px;
+}
+.bio-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+    font-size: 17px;
+}
+.bio-result-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+.bio-count {
+    font-size: 13px;
+    color: #555;
+}
+.bio-copy {
+    background: #f2eaf8;
+    color: #65268c;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+.bio-info {
+    margin-top: 35px;
+    line-height: 1.8;
+}
+.bio-info h2 {
+    margin: 22px 0 10px;
+}
+.bio-info details {
+    background: #fff;
+    padding: 15px;
+    border: 1px solid #e5e1eb;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+.bio-info summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+#bioStatus {
+    margin-top: 15px;
+    color: #555;
+}
+@media(max-width:600px) {
+    .bio-tool {
+        margin: 15px auto;
+        padding: 12px;
+    }
+    .bio-options {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    .bio-panel {
+        padding: 16px;
+    }
+}
+</style>
+
+<div class="bio-tool">
+
+    <div class="bio-heading">
+        <h1>Instagram Bio Generator</h1>
+        <p>Create cool, creative and stylish Instagram bios instantly.</p>
+    </div>
+
+    <form class="bio-panel" id="bioForm">
+
+        <label for="bioName">Your Name (Optional)</label>
+        <input type="text" id="bioName"
+               placeholder="Enter your name"
+               maxlength="35">
+
+        <div class="bio-options">
+
+            <div>
+                <label for="bioStyle">Bio Category</label>
+                <select id="bioStyle">
+                    <option value="aesthetic">Aesthetic</option>
+                    <option value="attitude">Attitude</option>
+                    <option value="cool">Cool & Stylish</option>
+                    <option value="spiritual">Spiritual</option>
+                    <option value="love">Love</option>
+                    <option value="funny">Funny</option>
+                    <option value="sad">Sad</option>
+                    <option value="professional">Professional</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="bioLanguage">Language</label>
+                <select id="bioLanguage">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                </select>
+            </div>
+
+        </div>
+
+        <label class="bio-emoji">
+            <input type="checkbox" id="bioEmoji" checked>
+            Include Emojis
+        </label>
+
+        <button class="bio-generate" type="submit">
+            Generate Bios
+        </button>
+
+        <p id="bioStatus" role="status"></p>
+
+    </form>
+
+    <div id="bioResults"></div>
+
+    <section class="bio-info">
+
+        <h2>Free Instagram Bio Generator</h2>
+
+        <p>
+            Create unique Instagram bios using different
+            categories, languages and creative combinations.
+            Personalize your bio with your name and emojis.
+            Generate, copy and paste your favorite bio into
+            your Instagram profile.
+        </p>
+
+        <h2>How to Generate an Instagram Bio</h2>
+
+        <ol>
+            <li>Enter your name if you want.</li>
+            <li>Select your favorite bio category.</li>
+            <li>Choose Hindi or English.</li>
+            <li>Click Generate Bios.</li>
+            <li>Copy your favorite bio.</li>
+        </ol>
+
+        <h2>Frequently Asked Questions</h2>
+
+        <details>
+            <summary>Is this bio generator free?</summary>
+            <p>Yes. You can generate bios without registration or payment.</p>
+        </details>
+
+        <details>
+            <summary>Can I generate Hindi Instagram bios?</summary>
+            <p>Yes. Both Hindi and English are supported.</p>
+        </details>
+
+        <details>
+            <summary>What is the Instagram bio character limit?</summary>
+            <p>Instagram bios have a 150-character limit. This tool keeps generated text within a conservative 150-unit limit.</p>
+        </details>
+
+        <details>
+            <summary>Is my name uploaded to a server?</summary>
+            <p>No. Bio generation takes place locally in your browser.</p>
+        </details>
+
+        <details>
+            <summary>Does this tool use artificial intelligence?</summary>
+            <p>No. It creates bios using predefined creative text combinations.</p>
+        </details>
+
+    </section>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const data = {
+        aesthetic: {
+            emoji: ["✨", "🌿", "🌙", "🦋"],
+            en: [
+                ["Living slowly", "Chasing sunsets", "Lost in little moments", "Dreaming deeply", "Finding beauty"],
+                ["A little magic in every day", "Collecting memories", "Peace over noise", "Soft heart, wild soul", "Creating my own sunshine"]
+            ],
+            hi: [
+                ["छोटी खुशियों की तलाश", "ख्वाबों का सफर", "सुकून की दुनिया", "खुद में खोया हुआ", "प्रकृति से प्यार"],
+                ["हर पल में खूबसूरती", "यादों को संजोता हुआ", "सादगी ही सुंदरता है", "अपनी छोटी सी दुनिया", "दिल में अनगिनत सपने"]
+            ]
+        },
+
+        attitude: {
+            emoji: ["😎", "🔥", "👑", "⚡"],
+            en: [
+                ["Silent moves", "Built differently", "Confidence is my style", "My life, my rules", "Focused on myself"],
+                ["Let success speak", "No competition", "Never settling", "Respect is earned", "Creating my own path"]
+            ],
+            hi: [
+                ["अपना अलग अंदाज", "खामोशी मेरी ताकत", "अपने नियम अपनी जिंदगी", "खुद पर भरोसा", "अलग पहचान"],
+                ["काम बोलता है", "मंजिल पर नजर", "किसी से मुकाबला नहीं", "अपनी राह खुद बनाता हूं", "इरादे मजबूत हैं"]
+            ]
+        },
+
+        cool: {
+            emoji: ["😎", "⚡", "🎧", "🌍"],
+            en: [
+                ["Good vibes only", "Born to explore", "Stay original", "Living my way", "Made of dreams"],
+                ["Music and memories", "Enjoying the journey", "Less drama, more life", "Always curious", "Style without limits"]
+            ],
+            hi: [
+                ["अपनी धुन में", "जिंदगी का सफर", "अलग ही अंदाज", "मस्ती और सपने", "दिल से आजाद"],
+                ["हर दिन नया अनुभव", "बस अच्छे विचार", "खुद जैसा रहना है", "जिंदगी खुलकर जीना", "सफर ही खूबसूरत है"]
+            ]
+        },
+
+        spiritual: {
+            emoji: ["🕊️", "🪷", "✨", "🌿"],
+            en: [
+                ["A soul on a journey", "Peace begins within", "Beyond the ego", "Seeking awareness", "Living in the present"],
+                ["Trust the journey", "Silence speaks", "Connected to nature", "Let go and grow", "Discovering the self"]
+            ],
+            hi: [
+                ["स्वयं की खोज में", "मन के पार", "शांति भीतर है", "वर्तमान में जीवन", "आत्मा का सफर"],
+                ["मौन भी बोलता है", "अहंकार से परे", "प्रकृति से जुड़ाव", "स्वयं को जानना", "जीवन एक अनुभव है"]
+            ]
+        },
+
+        love: {
+            emoji: ["❤️", "🌹", "💕", "🦋"],
+            en: [
+                ["Made of love", "A heart full of dreams", "Love the little things", "Forever a dreamer", "Living with love"],
+                ["Memories over things", "Love makes life beautiful", "Kindness is everything", "Moments that matter", "A little magic"]
+            ],
+            hi: [
+                ["दिल से प्यार", "खूबसूरत एहसास", "प्यार भरी जिंदगी", "दिल में सपने", "मोहब्बत का सफर"],
+                ["हर पल खास है", "प्यार ही खूबसूरती है", "यादें हमेशा रहती हैं", "छोटी छोटी खुशियां", "दिल की अपनी दुनिया"]
+            ]
+        },
+
+        funny: {
+            emoji: ["😂", "🤪", "🍕", "☕"],
+            en: [
+                ["Professional overthinker", "Currently loading", "Part-time genius", "Powered by snacks", "Too cool for mornings"],
+                ["Probably sleeping", "Coffee before everything", "Life needs a pause button", "Serious about having fun", "My Wi-Fi understands me"]
+            ],
+            hi: [
+                ["सोचना मेरा काम है", "नींद से प्यार", "आलस में एक्सपर्ट", "खाने का शौकीन", "हमेशा मस्ती में"],
+                ["चाय पहले बाकी बाद में", "दिमाग अभी लोड हो रहा है", "जिंदगी एक कॉमेडी है", "कल से मेहनत पक्की", "बस इंटरनेट चलता रहे"]
+            ]
+        },
+
+        sad: {
+            emoji: ["🌙", "🥀", "🍂", "☁️"],
+            en: [
+                ["Some feelings have no words", "Quietly healing", "Lost in memories", "A silent heart", "Learning to let go"],
+                ["One day at a time", "Finding myself again", "Better days will come", "Growing through change", "Hope remains"]
+            ],
+            hi: [
+                ["कुछ अनकहे एहसास", "खामोश सा दिल", "यादों का सफर", "खुद को तलाशता हुआ", "कुछ अधूरे ख्वाब"],
+                ["फिर से मुस्कुराना सीख रहा हूं", "वक्त बदलता है", "नई सुबह की उम्मीद", "धीरे धीरे संभलना", "सफर अभी बाकी है"]
+            ]
+        },
+
+        professional: {
+            emoji: ["💼", "🚀", "📚", "🎯"],
+            en: [
+                ["Creating and learning", "Driven by curiosity", "Building my future", "Turning ideas into reality", "Focused on growth"],
+                ["Progress every day", "Learning never stops", "Passion meets purpose", "Small steps, big dreams", "Working with dedication"]
+            ],
+            hi: [
+                ["सीखना और आगे बढ़ना", "अपने सपनों पर काम", "नए विचार नई शुरुआत", "लगातार मेहनत", "भविष्य का निर्माण"],
+                ["हर दिन नई सीख", "लक्ष्य पर ध्यान", "छोटे कदम बड़ी मंजिल", "मेहनत और लगन", "विचारों को वास्तविकता देना"]
+            ]
+        }
+    };
+
+    const form = document.getElementById("bioForm");
+    const results = document.getElementById("bioResults");
+    const status = document.getElementById("bioStatus");
+
+    let previous = new Set();
+
+    function shuffle(array) {
+        const copy = [...array];
+
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+
+        return copy;
+    }
+
+    async function copyBio(text, button) {
+        try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "Copied!";
+            status.textContent = "Bio copied successfully.";
+
+            setTimeout(function () {
+                button.textContent = "Copy";
+            }, 1800);
+
+        } catch (error) {
+            status.textContent =
+                "Automatic copy unavailable. Please select and copy the bio manually.";
+        }
+    }
+
+    function createCard(bio) {
+        const card = document.createElement("article");
+        card.className = "bio-result";
+
+        const text = document.createElement("div");
+        text.className = "bio-text";
+        text.textContent = bio;
+
+        const footer = document.createElement("div");
+        footer.className = "bio-result-footer";
+
+        const count = document.createElement("span");
+        count.className = "bio-count";
+        count.textContent = bio.length + " / 150";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "bio-copy";
+        button.textContent = "Copy";
+        button.setAttribute("aria-label", "Copy this bio");
+
+        button.addEventListener("click", function () {
+            copyBio(bio, button);
+        });
+
+        footer.append(count, button);
+        card.append(text, footer);
+
+        return card;
+    }
+
+    function generateBios() {
+        const name = document.getElementById("bioName")
+            .value.trim();
+
+        const style = document.getElementById("bioStyle").value;
+        const language = document.getElementById("bioLanguage").value;
+        const useEmoji = document.getElementById("bioEmoji").checked;
+
+        const category = data[style];
+        const phrases = category[language];
+
+        const combinations = new Set();
+
+        phrases[0].forEach(function (first) {
+            phrases[1].forEach(function (second) {
+
+                const emojis = shuffle(category.emoji);
+
+                const line1 = first +
+                    (useEmoji ? " " + emojis[0] : "");
+
+                const line2 = second +
+                    (useEmoji ? " " + emojis[1] : "");
+
+                const bio = [name, line1, line2]
+                    .filter(Boolean)
+                    .join("\n");
+
+                if (bio.length <= 150) {
+                    combinations.add(bio);
+                }
+            });
+        });
+
+        const all = shuffle([...combinations]);
+
+        let selected = all.filter(function (bio) {
+            return !previous.has(bio);
+        }).slice(0, 5);
+
+        if (selected.length < 5) {
+            selected = all.slice(0, 5);
+        }
+
+        previous = new Set(selected);
+
+        results.replaceChildren();
+
+        selected.forEach(function (bio) {
+            results.appendChild(createCard(bio));
+        });
+
+        status.textContent = selected.length +
+            " bios generated. Copy your favorite!";
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        generateBios();
+    });
+
+    generateBios();
+
+})();
+</script>
+
+{% endblock %}
